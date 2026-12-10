@@ -7,6 +7,8 @@ import { RealtimeProvider } from "@/components/realtime-provider";
 import { DraftProvider } from "@/lib/draft-context";
 import { AuroraBackground } from "@/components/aurora-background";
 import { PwaRegister } from "@/components/pwa-register";
+import { DesktopGate } from "@/components/desktop-gate";
+import { DESKTOP_GATE_SCRIPT } from "@/lib/desktop-gate";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--stryk-font-inter" });
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", display: "swap", variable: "--stryk-font-bebas" });
@@ -46,19 +48,27 @@ export default function RootLayout({
     <html
       lang="en"
       className={`h-full antialiased ${inter.variable} ${bebas.variable}`}
+      // The desktop-gate script below sets an attribute on <html> before hydration.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Runs during parsing, before first paint: desktop never flashes the app. */}
+        <script dangerouslySetInnerHTML={{ __html: DESKTOP_GATE_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <PwaRegister />
-        <AuthProvider>
-          <PlayerProvider>
-            <DraftProvider>
-              <AuroraBackground />
-              {children}
-              <RealtimeProvider />
-              <Toaster theme="dark" position="top-center" richColors />
-            </DraftProvider>
-          </PlayerProvider>
-        </AuthProvider>
+        <DesktopGate>
+          <PwaRegister />
+          <AuthProvider>
+            <PlayerProvider>
+              <DraftProvider>
+                <AuroraBackground />
+                {children}
+                <RealtimeProvider />
+                <Toaster theme="dark" position="top-center" richColors />
+              </DraftProvider>
+            </PlayerProvider>
+          </AuthProvider>
+        </DesktopGate>
       </body>
     </html>
   );

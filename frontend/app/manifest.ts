@@ -9,6 +9,10 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
+    // Phone-first app: lock installed STRYK to portrait like a native app.
+    orientation: "portrait",
+    categories: ["sports", "social"],
+    prefer_related_applications: false,
     background_color: "#151515",
     theme_color: "#151515",
     lang: "en",

@@ -241,3 +241,43 @@ a.glass-panel:hover,
     0 0 20px rgba(212, 248, 41, 0.1);
   transform: translateY(-2px);
 }
+
+/* =========================================
+   DESKTOP GATE (mobile-only app)
+   html[data-stryk-desktop] is set by an inline <head> script before first
+   paint, so desktop never shows the app. See lib/desktop-gate.ts.
+   ========================================= */
+
+.stryk-app {
+  display: contents;
+}
+
+.stryk-desktop-gate {
+  display: none;
+}
+
+html[data-stryk-desktop] .stryk-app {
+  display: none;
+}
+
+html[data-stryk-desktop] .stryk-desktop-gate {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #050505;
+  color: #EFE8D6;
+}
+
+html[data-stryk-desktop] .stryk-desktop-gate,
+html[data-stryk-desktop] .stryk-desktop-gate * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@keyframes stryk-gate-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
