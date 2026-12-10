@@ -7,6 +7,7 @@ import { MatchReminders } from "@/components/match-reminders";
 import { RequestCard, timeAgo } from "@/components/request-card";
 import { BackHeader, EmptyState, Screen, SectionHeader } from "@/components/ui/surface";
 import { useBack } from "@/lib/use-back";
+import { apiErrorText } from "@/lib/api-error";
 
 interface Notification {
   id: string;
@@ -82,7 +83,7 @@ export default function NotificationsPage() {
         );
         await fetchNotifications();
       } else {
-        toast.error(data.message || "That didn't work. Try again.");
+        toast.error(apiErrorText(data, "That didn't work. Try again."));
       }
     } catch {
       toast.error("Something went wrong. Try again.");

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { toast } from "sonner";
+import { apiErrorText } from "@/lib/api-error";
 
 interface CloseMatchModalProps {
   isOpen: boolean;
@@ -42,7 +43,7 @@ export function CloseMatchModal({ isOpen, onClose, matchId, teamAName = "Team A"
         onClose();
         // Pusher event will handle the redirect/UI update
       } else {
-        toast.error(data.message || "Couldn't end the game. Try again.");
+        toast.error(apiErrorText(data, "Couldn't end the game. Try again."));
       }
     } catch (err) {
       console.error(err);

@@ -7,6 +7,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Chip } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { apiErrorText } from "@/lib/api-error";
 
 interface StatSubmissionModalProps {
   isOpen: boolean;
@@ -107,7 +108,7 @@ export function StatSubmissionModal({ isOpen, onClose, matchId, matchFormat, isG
         onSuccess();
         onClose();
       } else {
-        toast.error(data.message || "Couldn't send your stats. Try again.");
+        toast.error(apiErrorText(data, "Couldn't send your stats. Try again."));
       }
     } catch (err) {
       console.error(err);

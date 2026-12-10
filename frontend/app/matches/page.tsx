@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Surface, Chip, ScreenTitle, fieldClass, labelClass } from "@/components/ui/surface";
 import { kickoffLabel } from "@/lib/use-football-week";
+import { apiErrorText } from "@/lib/api-error";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -175,7 +176,7 @@ export default function MatchesPage() {
         toast.success("You left the game");
         await fetchMatches();
       } else {
-        toast.error(data.message || "Couldn't leave the game. Try again.");
+        toast.error(apiErrorText(data, "Couldn't leave the game. Try again."));
       }
     } catch {
       toast.error("Something went wrong. Try again.");
@@ -197,7 +198,7 @@ export default function MatchesPage() {
         toast.success("Game deleted");
         await fetchMatches();
       } else {
-        toast.error(data.message || "Couldn't delete the game. Try again.");
+        toast.error(apiErrorText(data, "Couldn't delete the game. Try again."));
       }
     } catch {
       toast.error("Something went wrong. Try again.");

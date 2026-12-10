@@ -4,6 +4,8 @@
  * Mirrors the layout of components/player-card-art.tsx.
  */
 
+import { cardNameSize } from "@/lib/card-name";
+
 type Stat = { label: string; value: number };
 
 export type CardImageInput = {
@@ -160,13 +162,17 @@ export async function renderCardImage(input: CardImageInput): Promise<Blob> {
   // Name plate.
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `700 ${7.2 * cq}px ${display}`;
-  setSpacing(ctx, 0.72 * cq);
+  const nameSize = cardNameSize(input.name) * cq;
+  ctx.font = `700 ${nameSize}px ${display}`;
+  setSpacing(ctx, nameSize * 0.1);
   ctx.fillStyle = "#2A1B0A";
-  let name = input.name.toUpperCase();
-  const maxNameW = CARD_W * 0.7;
-  while (name.length > 1 && ctx.measureText(name).width > maxNameW) name = name.slice(0, -1);
-  if (name !== input.name.toUpperCase()) name = `${name.slice(0, -1)}…`;
+  const fullName = input.name.trim().toUpperCase();
+  const maxNameW = CARD_W * 0.6;
+  let name = fullName;
+  if (ctx.measureText(name).width > maxNameW) {
+    while (name.length > 1 && ctx.measureText(`${name}…`).width > maxNameW) name = name.slice(0, -1);
+    name = `${name.trimEnd()}…`;
+  }
   ctx.fillText(name, W / 2, CARD_Y + CARD_H * 0.617);
 
   // Play style.

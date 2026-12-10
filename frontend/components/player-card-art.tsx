@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { cardNameSize } from "@/lib/card-name";
 
 type Stat = { label: string; value: number };
 
@@ -70,8 +71,8 @@ export function PlayerCardArt({
           <div className="font-display text-[17cqw] font-bold leading-[0.85] tracking-tight text-[#F4E3B5] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{rating}</div>
           <div className="mt-[0.5cqw] font-display text-[7cqw] font-semibold leading-none tracking-[0.1em] text-[#D8C18E] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{position}</div>
         </div>
-        <div className="absolute inset-x-[15%] bottom-[38%] top-[61.4%] flex items-center justify-center">
-          <div className="truncate font-display text-[7.2cqw] font-bold uppercase leading-none tracking-widest text-[#2A1B0A]">{name}</div>
+        <div className="absolute inset-x-[20%] bottom-[38%] top-[61.4%] flex items-center justify-center">
+          <div className="truncate font-display font-bold uppercase leading-none tracking-widest text-[#2A1B0A]" style={{ fontSize: `${cardNameSize(name)}cqw` }}>{name}</div>
         </div>
         <div className="absolute inset-x-0 top-[65.8%] flex justify-center">
           <div className="font-display text-[4cqw] font-bold uppercase tracking-[0.2em] text-[#C89B3C]">{playStyle}</div>
