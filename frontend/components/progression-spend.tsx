@@ -159,7 +159,7 @@ export function ProgressionSpend({ isOpen, onClose }: ProgressionSpendProps) {
         window.location.reload();
       } else {
         const data = await res.json();
-        setError(data.detail || "Failed to upgrade stats");
+        setError(data.detail || "Couldn't upgrade your stats. Try again.");
       }
     } catch (err) {
       setError("Network error. Please try again.");

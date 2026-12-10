@@ -160,7 +160,7 @@ export default function IdentityPage() {
         }),
       });
 
-      if (!response.ok) throw new Error("Failed to save profile");
+      if (!response.ok) throw new Error("Couldn't save your profile. Try again.");
 
       updatePlayerData({
         fullName: fullName.trim(),
@@ -177,7 +177,7 @@ export default function IdentityPage() {
       Sentry.captureException(err, {
         tags: { action: "identity_creation" }
       });
-      toast.error(err.message || "Failed to communicate with server.");
+      toast.error(err.message || "Couldn't reach STRYK. Check your connection and try again.");
       setIsSubmitting(false);
     }
   };
