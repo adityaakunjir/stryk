@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Crown, Medal, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUp, Crown, Medal, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TabBar } from "@/components/tab-bar";
+import { Button } from "@/components/ui/button";
+import { Surface, Chip, ScreenTitle } from "@/components/ui/surface";
 
 type Category = "ovr" | "xp" | "goals" | "assists" | "cleanSheets";
 type Timeframe = "allTime" | "monthly" | "weekly";
@@ -39,29 +40,28 @@ type MeResponse = {
 };
 
 const categories: { id: Category; label: string }[] = [
-  { id: "ovr", label: "OVR" },
+  { id: "ovr", label: "Overall" },
   { id: "xp", label: "XP" },
-  { id: "goals", label: "GOALS" },
-  { id: "assists", label: "ASSISTS" },
-  { id: "cleanSheets", label: "CLEAN SHEETS" },
+  { id: "goals", label: "Goals" },
+  { id: "assists", label: "Assists" },
+  { id: "cleanSheets", label: "Clean sheets" },
 ];
 
 const timeframes: { id: Timeframe; label: string }[] = [
-  { id: "allTime", label: "ALL TIME" },
-  { id: "monthly", label: "MONTHLY" },
-  { id: "weekly", label: "WEEKLY" },
+  { id: "allTime", label: "All time" },
+  { id: "monthly", label: "This month" },
+  { id: "weekly", label: "This week" },
 ];
 
 const categoryLabels: Record<Category, string> = {
   ovr: "OVR",
   xp: "XP",
-  goals: "GOALS",
-  assists: "AST",
+  goals: "Goals",
+  assists: "Ast",
   cleanSheets: "CS",
 };
 
 export default function LeaderboardsPage() {
-  const router = useRouter();
   const [category, setCategory] = useState<Category>("ovr");
   const [timeframe, setTimeframe] = useState<Timeframe>("allTime");
   const [players, setPlayers] = useState<LeaderboardEntry[]>([]);
@@ -110,112 +110,72 @@ export default function LeaderboardsPage() {
   }, [hasPodium, topThree]);
 
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden bg-[#05070B] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(162,139,82,0.26),transparent_42%),linear-gradient(180deg,#11100D_0%,#05070B_54%,#030405_100%)]" />
-      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col pb-[150px]">
-        <header className="sticky top-0 z-20 border-b border-[#A28B52]/20 bg-[#05070B]/88 px-5 pb-3 pt-5 backdrop-blur-xl">
-          <div className="flex items-center justify-between">
-            <button onClick={() => router.push("/home")} className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/80">
-              <ArrowLeft size={17} />
-            </button>
-            <div className="text-center">
-              <div className="text-[9px] font-black uppercase tracking-[0.32em] text-[#A28B52]">STRYK</div>
-              <h1 className="font-display text-2xl font-black italic leading-none tracking-wide text-[#F1E4BA]">RANKS</h1>
-            </div>
-            <Trophy size={20} className="text-[#D7B764]" />
-          </div>
-
-          <div className="mt-5 flex gap-5 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-ground text-ink">
+      <div className="relative min-h-[100dvh] w-full max-w-md pb-[calc(176px+env(safe-area-inset-bottom))]">
+        <header className="sticky top-0 z-30 bg-ground px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+          <ScreenTitle title="Ranks" />
+          <div role="tablist" aria-label="Rank by" className="s-no-scrollbar -mx-4 mt-2 flex gap-5 overflow-x-auto border-b border-line px-4">
             {categories.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={category === tab.id}
                 onClick={() => setCategory(tab.id)}
-                className={cn(
-                  "relative shrink-0 pb-2 text-[11px] font-black uppercase tracking-[0.16em] transition",
-                  category === tab.id ? "text-[#F1D27A]" : "text-white/42"
-                )}
+                className={cn("relative shrink-0 pb-2.5 pt-1 text-[14px] font-semibold transition-colors", category === tab.id ? "text-ink" : "text-ink-3 hover:text-ink-2")}
               >
                 {tab.label}
-                {category === tab.id && <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#D7B764]" />}
+                {category === tab.id && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-volt" />}
               </button>
             ))}
           </div>
-
-          <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          <div className="s-no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
             {timeframes.map((pill) => (
-              <button
-                key={pill.id}
-                onClick={() => setTimeframe(pill.id)}
-                className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-[10px] font-black uppercase tracking-[0.14em] transition",
-                  timeframe === pill.id
-                    ? "border-[#D7B764] bg-[#D7B764] text-[#151515]"
-                    : "border-[#A28B52]/24 bg-white/[0.03] text-white/50"
-                )}
-              >
-                {pill.label}
-              </button>
+              <Chip key={pill.id} selected={timeframe === pill.id} onClick={() => setTimeframe(pill.id)}>{pill.label}</Chip>
             ))}
           </div>
         </header>
 
-        {loading ? (
-          <section className="space-y-3 px-5 pt-6">
-            <div className="h-48 animate-pulse rounded-[1.5rem] border border-white/5 bg-white/[0.04]" />
-            {Array.from({ length: 7 }).map((_, index) => (
-              <div key={index} className="h-16 animate-pulse rounded-[1.2rem] border border-white/5 bg-white/[0.035]" />
-            ))}
-          </section>
-        ) : error ? (
-          <section className="grid flex-1 place-items-center px-8 text-center">
-            <div>
-              <Medal className="mx-auto mb-4 text-[#A28B52]" size={34} />
-              <p className="text-sm font-black uppercase tracking-[0.16em] text-white/80">Ranks unavailable</p>
-              <button onClick={() => window.location.reload()} className="mt-5 h-11 rounded-full bg-[#D7B764] px-6 text-[11px] font-black uppercase tracking-[0.14em] text-[#151515]">
-                Retry
-              </button>
+        <div className="px-4 pt-2">
+          {loading ? (
+            <div className="space-y-3" role="status" aria-label="Loading ranks">
+              <div className="h-64 animate-pulse rounded-3xl bg-white/[0.04]" />
+              <div className="h-80 animate-pulse rounded-3xl bg-white/[0.04]" />
             </div>
-          </section>
-        ) : (
-          <>
-            <section className="px-5 pt-6">
+          ) : error ? (
+            <Surface role="alert" className="px-6 py-8 text-center">
+              <Medal className="mx-auto text-ink-3" size={32} />
+              <p className="mt-3 text-[17px] font-semibold">Couldn&apos;t load ranks</p>
+              <Button size="sm" variant="outline" className="mt-4" onClick={() => window.location.reload()}>Try again</Button>
+            </Surface>
+          ) : (
+            <>
               {hasPodium ? (
-                <div className="rounded-[1.6rem] border border-[#A28B52]/20 bg-[#151515]/72 px-4 pb-4 pt-5 shadow-[0_18px_50px_rgba(0,0,0,0.34)]">
-                  <div className="flex h-56 items-end justify-center gap-2">
+                <Surface className="s-rise px-3 pb-0 pt-5">
+                  <div className="flex items-end justify-center gap-2">
                     {podiumSlots.map((player, index) => (
-                      <PodiumPlayer
-                        key={player.userId}
-                        player={player}
-                        category={category}
-                        featured={index === 1}
-                        current={player.userId === currentUserId}
-                      />
+                      <PodiumPlayer key={player.userId} player={player} category={category} place={index === 1 ? 1 : index === 0 ? 2 : 3} current={player.userId === currentUserId} />
                     ))}
                   </div>
-                </div>
+                </Surface>
               ) : (
-                <div className="rounded-[1.5rem] border border-dashed border-[#A28B52]/25 bg-white/[0.03] px-6 py-12 text-center">
-                  <Trophy className="mx-auto mb-4 text-[#D7B764]/70" size={34} />
-                  <p className="text-sm font-black uppercase tracking-[0.14em] text-white/80">Not enough players yet</p>
-                  <p className="mt-2 text-xs leading-5 text-white/42">Be the first to climb the ranks.</p>
-                </div>
+                <Surface className="px-6 py-8 text-center">
+                  <Trophy className="mx-auto text-gold" size={32} />
+                  <p className="mt-3 text-[17px] font-semibold">Not enough players yet</p>
+                  <p className="mt-1 text-[14px] text-ink-2">Play verified matches to be the first on the board.</p>
+                </Surface>
               )}
-            </section>
 
-            <section className="mt-5 space-y-2 px-5">
-              <div className="px-1 text-[9px] font-black uppercase tracking-[0.25em] text-[#A28B52]">Ranked List</div>
-              {listPlayers.length === 0 ? (
-                <div className="rounded-[1.2rem] border border-white/5 bg-white/[0.025] py-8 text-center text-xs font-bold text-white/35">
-                  No more ranked players for this filter.
-                </div>
-              ) : (
-                listPlayers.map((player) => (
-                  <RankRow key={player.userId} player={player} category={category} current={player.userId === currentUserId} />
-                ))
+              {listPlayers.length > 0 && (
+                <Surface className="s-rise mt-3 divide-y divide-line overflow-hidden" style={{ "--i": 1 } as React.CSSProperties}>
+                  {listPlayers.map((player) => (
+                    <RankRow key={player.userId} player={player} category={category} current={player.userId === currentUserId} />
+                  ))}
+                </Surface>
               )}
-            </section>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
 
       <MyRankStrip me={me} category={category} />
@@ -224,19 +184,35 @@ export default function LeaderboardsPage() {
   );
 }
 
-function PodiumPlayer({ player, category, featured, current }: { player: LeaderboardEntry; category: Category; featured: boolean; current: boolean }) {
+const TIER_RING: Record<string, string> = { gold: "border-gold", silver: "border-[#C8CCD2]", bronze: "border-[#A5703F]" };
+const tierKey = (frame: string) => (["gold", "silver", "bronze"].includes(frame?.toLowerCase()) ? frame.toLowerCase() : "bronze");
+const tierName = (frame: string) => tierKey(frame)[0].toUpperCase() + tierKey(frame).slice(1);
+const avatarFor = (player: { username: string; avatarUrl?: string | null }) =>
+  player.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(player.username)}`;
+
+function PodiumPlayer({ player, category, place, current }: { player: LeaderboardEntry; category: Category; place: 1 | 2 | 3; current: boolean }) {
+  const first = place === 1;
   return (
-    <div className={cn("flex min-w-0 flex-1 flex-col items-center", featured ? "pb-0" : "pb-4")}>
-      {featured && <Crown className="mb-2 text-[#F1D27A] drop-shadow-[0_0_14px_rgba(215,183,100,0.55)]" size={24} />}
-      <ShieldAvatar player={player} size={featured ? "large" : "medium"} />
-      <div className={cn("mt-3 w-full rounded-t-[1rem] border-x border-t border-[#A28B52]/18 bg-white/[0.04] px-2 text-center", featured ? "h-28 pt-4" : "h-22 pt-3")}>
-        <div className={cn("mx-auto mb-2 grid place-items-center rounded-full font-display font-black", featured ? "size-7 bg-[#F1D27A] text-[#151515]" : "size-6 bg-white/10 text-[#F1D27A]")}>
-          {player.rank}
-        </div>
-        <div className={cn("truncate text-xs font-black", current ? "text-[#D4F829]" : "text-white")}>@{player.username}</div>
-        <div className="mt-1 text-sm font-black text-[#F1D27A]">
-          {player.stats.value} <span className="text-[8px] text-white/35">{categoryLabels[category]}</span>
-        </div>
+    <div className="flex min-w-0 flex-1 flex-col items-center">
+      {first && <Crown className="mb-1.5 text-gold" size={22} aria-hidden="true" />}
+      <img
+        src={avatarFor(player)}
+        alt=""
+        width={first ? 76 : 60}
+        height={first ? 76 : 60}
+        className={cn("rounded-full border-2 object-cover", first ? "size-[76px]" : "size-[60px]", TIER_RING[tierKey(player.cardFrame)])}
+      />
+      <p className={cn("mt-2 w-full truncate text-center text-[13px] font-semibold", current ? "text-volt" : "text-ink")}>@{player.username}</p>
+      <p className="mt-0.5 font-display text-[22px] leading-none tabular-nums text-ink">
+        {player.stats.value} <span className="font-sans text-[11px] font-medium text-ink-3">{categoryLabels[category]}</span>
+      </p>
+      <div
+        className={cn(
+          "mt-3 grid w-full place-items-start justify-center rounded-t-2xl pt-2 font-display leading-none",
+          first ? "h-24 bg-gold/[0.18] text-[34px] text-gold-soft" : place === 2 ? "h-16 bg-white/[0.06] text-[28px] text-ink-2" : "h-12 bg-white/[0.04] text-[26px] text-ink-3",
+        )}
+      >
+        {place}
       </div>
     </div>
   );
@@ -244,18 +220,16 @@ function PodiumPlayer({ player, category, featured, current }: { player: Leaderb
 
 function RankRow({ player, category, current }: { player: LeaderboardEntry; category: Category; current: boolean }) {
   return (
-    <div className={cn("flex h-16 items-center gap-3 rounded-[1.15rem] border px-3 transition", current ? "border-[#D4F829]/35 bg-[#D4F829]/10 shadow-[0_0_18px_rgba(212,248,41,0.09)]" : "border-white/6 bg-white/[0.025]")}>
-      <div className={cn("w-8 text-left font-display text-sm font-black", current ? "text-[#D4F829]" : "text-white/45")}>#{player.rank}</div>
-      <div className={cn(current && "border-l-2 border-[#D4F829] pl-2")} />
-      <SmallAvatar player={player} />
+    <div className={cn("flex min-h-16 items-center gap-3 px-4 py-2.5", current && "bg-volt/[0.08]")}>
+      <span className={cn("w-7 shrink-0 text-[14px] font-semibold tabular-nums", current ? "text-volt" : "text-ink-3")}>{player.rank}</span>
+      <img src={avatarFor(player)} alt="" width={40} height={40} loading="lazy" className={cn("size-10 shrink-0 rounded-full border-2 object-cover", TIER_RING[tierKey(player.cardFrame)])} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-black text-white">@{player.username}</div>
-        <div className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-white/38">{player.position || "UNK"} · {player.playStyle || "BALANCED"}</div>
+        <p className={cn("truncate text-[15px] font-semibold", current ? "text-volt" : "text-ink")}>@{player.username}</p>
+        <p className="truncate text-[12px] text-ink-3">{player.position || "—"} · {tierName(player.cardFrame)}</p>
       </div>
-      <TierBadge frame={player.cardFrame} />
-      <div className="w-16 text-right">
-        <div className="font-display text-base font-black text-[#F1D27A]">{player.stats.value}</div>
-        <div className="text-[8px] font-black uppercase tracking-[0.16em] text-white/30">{categoryLabels[category]}</div>
+      <div className="shrink-0 text-right">
+        <p className="font-display text-[22px] leading-none tabular-nums">{player.stats.value}</p>
+        <p className="mt-0.5 text-[10px] font-medium text-ink-3">{categoryLabels[category]}</p>
       </div>
     </div>
   );
@@ -265,73 +239,33 @@ function MyRankStrip({ me, category }: { me: MeResponse | null; category: Catego
   const movement = me?.rankMovement || 0;
   const ranked = Boolean(me?.myRank && me?.me);
   return (
-    <div className="fixed bottom-[80px] left-0 right-0 z-40 mx-auto w-full max-w-md px-4 pb-3">
-      <div className="flex h-16 items-center gap-3 rounded-[1.25rem] border border-[#D4F829]/28 bg-[#17200D]/95 px-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-        {ranked ? (
+    <div className="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-40 mx-auto w-full max-w-md px-4 pb-2">
+      <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-line-strong bg-raised px-4 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.4)]">
+        {ranked && me ? (
           <>
-            <div className="font-display text-lg font-black text-[#D4F829]">#{me!.myRank}</div>
-            <SmallAvatar player={me!.me} />
+            <span className="font-display text-[24px] leading-none text-volt tabular-nums">#{me.myRank}</span>
+            <img src={avatarFor(me.me)} alt="" width={36} height={36} className="size-9 shrink-0 rounded-full object-cover" />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-black text-white">@{me!.me.username}</div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4F829]/72">Your rank</div>
+              <p className="truncate text-[14px] font-semibold">You</p>
+              <p className="text-[12px] text-ink-3">of {me.totalPlayers} players</p>
             </div>
-            <div className="text-right">
-              <div className="font-display text-base font-black text-[#D4F829]">{me!.me.stats.value}</div>
-              <div className="flex items-center justify-end gap-1 text-[10px] font-black text-white/55">
-                {movement >= 0 ? <ArrowUp size={11} className="text-[#D4F829]" /> : <ArrowDown size={11} className="text-red-300" />}
-                {Math.abs(movement)}
-              </div>
+            <div className="shrink-0 text-right">
+              <p className="font-display text-[22px] leading-none tabular-nums">{me.me.stats.value} <span className="font-sans text-[10px] font-medium text-ink-3">{categoryLabels[category]}</span></p>
+              {movement !== 0 && (
+                <p className={cn("mt-0.5 flex items-center justify-end gap-0.5 text-[11px] font-semibold", movement > 0 ? "text-volt" : "text-live")}>
+                  {movement > 0 ? <ArrowUp size={11} /> : <ArrowDown size={11} />}
+                  {Math.abs(movement)}
+                </p>
+              )}
             </div>
           </>
         ) : (
-          <>
-            <div className="font-display text-sm font-black text-[#D4F829]">UNRANKED</div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-black text-white">@{me?.me?.username || "player"}</div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/52">Play your first verified match to appear on the leaderboard</div>
-            </div>
-            <div className="text-right text-[10px] font-black text-[#D4F829]">{categoryLabels[category]}</div>
-          </>
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-semibold">You&apos;re not ranked yet</p>
+            <p className="text-[12px] leading-snug text-ink-3">Play a verified match to get on the board.</p>
+          </div>
         )}
       </div>
     </div>
   );
 }
-
-function ShieldAvatar({ player, size }: { player: LeaderboardEntry; size: "medium" | "large" }) {
-  const frame = frameClasses(player.cardFrame);
-  return (
-    <div className={cn("relative grid place-items-center", size === "large" ? "size-20" : "size-16")}>
-      <div className={cn("absolute inset-0 rotate-45 rounded-[1rem] border", frame.border, frame.bg)} />
-      <img
-        src={player.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(player.username)}`}
-        alt={player.username}
-        className={cn("relative rounded-[0.9rem] object-cover", size === "large" ? "size-16" : "size-12")}
-      />
-    </div>
-  );
-}
-
-function SmallAvatar({ player }: { player: LeaderboardEntry }) {
-  const frame = frameClasses(player.cardFrame);
-  return (
-    <img
-      src={player.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(player.username)}`}
-      alt={player.username}
-      className={cn("size-10 rounded-full border-2 object-cover", frame.border)}
-    />
-  );
-}
-
-function TierBadge({ frame }: { frame: string }) {
-  const tier = frame?.toLowerCase() === "gold" ? "G" : frame?.toLowerCase() === "silver" ? "S" : "B";
-  const cls = frame?.toLowerCase() === "gold" ? "bg-[#D7B764] text-[#151515]" : frame?.toLowerCase() === "silver" ? "bg-slate-200 text-[#151515]" : "bg-[#9B6746] text-white";
-  return <div className={cn("grid size-6 place-items-center rounded-md text-[10px] font-black", cls)}>{tier}</div>;
-}
-
-function frameClasses(frame: string) {
-  if (frame?.toLowerCase() === "gold") return { border: "border-[#D7B764]", bg: "bg-[#D7B764]/18" };
-  if (frame?.toLowerCase() === "silver") return { border: "border-slate-200", bg: "bg-slate-200/14" };
-  return { border: "border-[#9B6746]", bg: "bg-[#9B6746]/16" };
-}
-

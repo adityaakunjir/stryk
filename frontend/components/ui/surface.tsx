@@ -35,3 +35,34 @@ export function Stat({ value, label, className }: { value: React.ReactNode; labe
     </div>
   );
 }
+
+/** Filter chip. Selected chips are ink-filled; volt stays reserved for actions. */
+export function Chip({ selected, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={cn(
+        "s-press h-9 shrink-0 rounded-full px-4 text-[13px] font-semibold",
+        selected ? "bg-ink text-ground" : "bg-white/[0.06] text-ink-2 hover:bg-white/[0.1]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Text inputs: 16px so iOS never zooms, volt focus ring. */
+export const fieldClass =
+  "h-12 w-full rounded-2xl border border-line bg-raised px-4 text-[16px] text-ink placeholder:text-ink-3 outline-none transition-colors focus:border-volt/60 focus:ring-2 focus:ring-volt/20 [color-scheme:dark]";
+export const labelClass = "mb-1.5 block text-[13px] font-medium text-ink-2";
+
+/** Screen title row used by tab destinations (Play, Ranks, Profile). */
+export function ScreenTitle({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3">
+      <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
+      {children ? <div className="flex items-center gap-1">{children}</div> : null}
+    </div>
+  );
+}

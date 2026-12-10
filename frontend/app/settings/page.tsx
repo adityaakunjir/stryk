@@ -1,15 +1,33 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, User, LogOut, ChevronRight, Bell, Loader2, Zap } from "lucide-react";
+import { User, LogOut, ChevronRight, Bell, Loader2, Zap, IdCard, History, Repeat, Smartphone, type LucideIcon } from "lucide-react";
 import { usePlayer } from "@/components/player-context";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { ProgressionSpend } from "@/components/progression-spend";
+import { TabBar } from "@/components/tab-bar";
+import { Surface, ScreenTitle } from "@/components/ui/surface";
+
+type Row = { icon: LucideIcon; label: string; meta: string; href?: string; onClick?: () => void };
+
+function RowItem({ icon: Icon, label, meta, href, onClick }: Row) {
+  const body = (
+    <>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.06] text-ink"><Icon size={18} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">{label}</span>
+        <span className="block truncate text-[13px] text-ink-3">{meta}</span>
+      </span>
+      <ChevronRight size={18} className="shrink-0 text-ink-3" />
+    </>
+  );
+  const cls = "s-press flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-white/[0.03]";
+  return href ? <Link href={href} className={cls}>{body}</Link> : <button type="button" onClick={onClick} className={cls}>{body}</button>;
+}
 
 export default function SettingsPage() {
-  const router = useRouter();
   const { playerData, resetPlayerData } = usePlayer();
   const { signOut } = useAuth();
 
@@ -27,157 +45,80 @@ export default function SettingsPage() {
     }
   };
 
-  const sections = [
+  const name = playerData.fullName || "Player";
+  const rating = playerData.rating || 60;
+
+  const groups: { title: string; rows: Row[] }[] = [
     {
-      title: "Account",
-      items: [
-        {
-          icon: User,
-          label: "Edit Profile",
-          meta: "Manage your personal information",
-          iconColor: "text-white",
-          onClick: () => router.push("/identity")
-        },
-        {
-          icon: Zap,
-          label: "Progression",
-          meta: "Upgrade your attributes",
-          iconColor: "text-[#D4F829]",
-          onClick: () => setShowProgressionModal(true)
-        },
-        {
-          icon: Bell,
-          label: "Notifications",
-          meta: "Manage alerts and updates",
-          iconColor: "text-white",
-          onClick: () => router.push("/notifications")
-        },
-      ]
+      title: "You",
+      rows: [
+        ...(playerData.username ? [{ icon: IdCard, label: "Your player card", meta: "See your public card and stats", href: `/player/${playerData.username}` }] : []),
+        { icon: User, label: "Edit profile", meta: "Name, photo and position", href: "/identity" },
+        { icon: Zap, label: "Upgrade points", meta: "Spend points on your attributes", onClick: () => setShowProgressionModal(true) },
+      ],
+    },
+    {
+      title: "Football",
+      rows: [
+        { icon: History, label: "Match history", meta: "Results and your stats", href: "/history" },
+        { icon: Repeat, label: "Weekly games", meta: "Games that repeat every week", href: "/recurring" },
+        { icon: Bell, label: "Notifications", meta: "Invites, requests and reminders", href: "/notifications" },
+      ],
+    },
+    {
+      title: "App",
+      rows: [{ icon: Smartphone, label: "Install STRYK", meta: "Add it to your home screen", href: "/install" }],
     },
   ];
 
   return (
-    <main className="stryk-mobile-shell bg-[#151515] text-white min-h-screen relative overflow-hidden">
-      {/* Background grain/texture if needed, kept dark to match design */}
-      <div 
-        className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none opacity-40"
-        style={{ backgroundImage: "url('/noise.png')" }}
-      />
-
-      <div className="relative h-full flex flex-col px-6 pt-8 pb-5 max-w-md mx-auto z-10 overflow-y-auto w-full min-h-0">
-        {/* Header */}
-        <header className="flex items-center justify-between mb-2 shrink-0">
-          <button
-            onClick={() => router.push("/home")}
-            className="w-10 h-10 rounded-full bg-[#151515] border border-white/5 text-white flex items-center justify-center cursor-pointer hover:bg-[#202020] transition shadow-sm relative z-10"
-            aria-label="Back to home"
-            type="button"
-          >
-            <ArrowLeft size={18} strokeWidth={2} />
-          </button>
+    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-ground text-ink">
+      <div className="relative min-h-[100dvh] w-full max-w-md pb-[calc(96px+env(safe-area-inset-bottom))]">
+        <header className="sticky top-0 z-30 bg-ground px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+          <ScreenTitle title="Profile" />
         </header>
 
-        {/* Title */}
-        <div className="text-center mt-2 mb-6 shrink-0">
-          <h1 className="font-display text-[2.8rem] font-black italic uppercase tracking-tight text-white drop-shadow-sm leading-none">
-            SETTINGS
-          </h1>
-          <div className="w-12 h-[2px] bg-[#A28B52] mx-auto mt-2" />
-        </div>
-
-        {/* User Card */}
-        <div className="w-full bg-[#151515] rounded-[1.8rem] p-4 flex items-center gap-4 mb-6 relative overflow-hidden text-white shrink-0 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
-          {/* Avatar Container with rating badge */}
-          <div className="relative size-14 shrink-0 z-10">
-            <div className="w-full h-full rounded-full overflow-hidden bg-[#202020] flex items-center justify-center shadow-inner">
+        <div className="space-y-6 px-4 pt-1">
+          <Surface className="s-rise flex items-center gap-4 p-4">
+            <div className="relative shrink-0">
               {playerData.avatar ? (
-                <img src={playerData.avatar} alt={playerData.fullName} className="w-full h-full object-cover" />
+                <img src={playerData.avatar} alt="" width={64} height={64} className="size-16 rounded-full border border-line-strong object-cover" />
               ) : (
-                <User size={20} className="text-white/50" />
+                <span className="grid size-16 place-items-center rounded-full bg-white/[0.06] text-ink-3"><User size={24} /></span>
               )}
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-gold/40 bg-raised px-1.5 font-display text-[14px] leading-5 text-gold-soft tabular-nums">{rating}</span>
             </div>
-            {/* Hexagon Rating Badge */}
-            <div 
-              className="absolute -bottom-1 -right-1 bg-gradient-to-br from-[#F4E3B5] via-[#C89B3C] to-[#826021] text-white font-display font-extrabold text-[10px] w-[22px] h-[22px] flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.8)] z-20"
-              style={{
-                clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)"
-              }}
-            >
-              {playerData.rating || 60}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[20px] font-semibold leading-tight">{name}</p>
+              {playerData.username && <p className="truncate text-[14px] text-ink-3">@{playerData.username}</p>}
+              <p className="mt-1 text-[13px] text-ink-2">{playerData.position || "CAM"} · {playerData.playStyle || "Playmaker"}</p>
             </div>
-          </div>
+          </Surface>
 
-          {/* User Details */}
-          <div className="flex-1 min-w-0 z-10 text-left">
-            <div className="font-display text-[18px] uppercase font-black text-white leading-none tracking-widest truncate">
-              {playerData.fullName || "Player"}
-            </div>
-            <div className="text-[11px] font-bold text-[#D4F829] tracking-wider mt-1 truncate">
-              @{playerData.username || "username"}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.15em] font-bold text-white/40 mt-1 flex items-center gap-2">
-              {playerData.position || "CAM"} <span className="text-white/20 text-[10px] leading-none">•</span> {playerData.rating || 60} OVR
-            </div>
-          </div>
-        </div>
-
-        {/* Section Divider */}
-        <div className="flex items-center gap-4 mt-2 mb-4 px-1 text-[11px] font-bold tracking-[0.2em] uppercase text-[#A28B52] shrink-0">
-          <span>ACCOUNT</span>
-          <div className="flex-1 h-[1px] bg-[#A28B52]/30" />
-        </div>
-
-        {/* Settings List Box */}
-        <div className="w-full bg-[#151515] rounded-[1.6rem] shadow-[0_10px_30px_rgba(0,0,0,0.5)] overflow-hidden divide-y divide-white/[0.04] shrink-0">
-          {sections[0].items.map((item) => (
-            <button
-              key={item.label}
-              onClick={item.onClick}
-              disabled={!item.onClick}
-              className="w-full flex items-center gap-4 px-5 py-4 hover:bg-white/[0.02] active:bg-white/[0.04] transition duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-left group"
-              type="button"
-            >
-              {/* Icon */}
-              <item.icon size={18} strokeWidth={2} className={`${item.iconColor} shrink-0`} />
-              
-              {/* Text Meta */}
-              <div className="flex-1 min-w-0">
-                <div className="font-display text-[14px] font-black text-white tracking-widest uppercase">
-                  {item.label}
-                </div>
-                <div className="text-[11px] text-white/40 mt-0.5 font-medium tracking-wide">
-                  {item.meta}
-                </div>
-              </div>
-              
-              {/* Chevron Right */}
-              <ChevronRight size={16} strokeWidth={1.5} className="text-white/20 shrink-0 group-hover:text-white/40 transition-colors" />
-            </button>
+          {groups.map((group, i) => (
+            <section key={group.title} className="s-rise" style={{ "--i": i + 1 } as React.CSSProperties}>
+              <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-3">{group.title}</h2>
+              <Surface className="divide-y divide-line overflow-hidden">
+                {group.rows.map((row) => <RowItem key={row.label} {...row} />)}
+              </Surface>
+            </section>
           ))}
-        </div>
 
-        {/* LOG OUT CTA */}
-        <a href="/install" className="mt-6 rounded-2xl border border-[#D4F829]/25 px-5 py-4 text-[#D4F829] font-bold">
-          Install STRYK → <span className="block mt-1 text-xs font-normal text-white/50">Add to your Android or iPhone home screen</span>
-        </a>
-        <div className="mt-10 shrink-0">
-          <button 
-            onClick={handleSignOut}
-            disabled={isSigningOut}
-            className="w-full h-[58px] rounded-full bg-[#D4F829] hover:bg-[#cbf026] text-[#151515] text-[15px] uppercase font-black tracking-[0.15em] flex items-center justify-center gap-2 transition duration-300 shadow-[0_0_40px_rgba(212,248,41,0.15)] disabled:opacity-50"
-            type="button"
-          >
-            {isSigningOut ? (
-              <Loader2 className="animate-spin text-[#151515]" size={18} />
-            ) : (
-              <LogOut size={18} className="text-[#151515]" strokeWidth={2.5} />
-            )}
-            SIGN OUT
-          </button>
+          <Surface className="overflow-hidden">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="s-press flex min-h-14 w-full items-center justify-center gap-2 px-4 text-[15px] font-semibold text-live hover:bg-live/[0.06] disabled:opacity-50"
+            >
+              {isSigningOut ? <Loader2 className="animate-spin" size={18} /> : <LogOut size={18} />}
+              Sign out
+            </button>
+          </Surface>
         </div>
-
       </div>
-      
+
+      <TabBar />
       <ProgressionSpend isOpen={showProgressionModal} onClose={() => setShowProgressionModal(false)} />
     </main>
   );
