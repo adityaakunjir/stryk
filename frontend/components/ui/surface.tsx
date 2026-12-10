@@ -66,3 +66,113 @@ export function ScreenTitle({ title, children }: { title: string; children?: Rea
     </div>
   );
 }
+
+/** Header for pushed screens: back button, title, optional trailing actions. */
+export function BackHeader({
+  title,
+  subtitle,
+  onBack,
+  backLabel = "Back",
+  children,
+}: {
+  title: string;
+  subtitle?: React.ReactNode;
+  onBack: () => void;
+  backLabel?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="sticky top-0 z-30 bg-ground px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+      <div className="flex min-h-11 items-center gap-2">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={backLabel}
+          className="s-press -ml-1 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-white/[0.06]"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[20px] font-semibold leading-tight tracking-tight">{title}</h1>
+          {subtitle ? <p className="truncate text-[13px] text-ink-3">{subtitle}</p> : null}
+        </div>
+        {children ? <div className="flex items-center gap-1">{children}</div> : null}
+      </div>
+    </header>
+  );
+}
+
+/** Full-height scroll shell shared by every v2 screen. Pass tabBar for tab destinations. */
+export function Screen({ children, tabBar = false, className }: { children: React.ReactNode; tabBar?: boolean; className?: string }) {
+  return (
+    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-ground text-ink">
+      <div
+        className={cn(
+          "relative min-h-[100dvh] w-full max-w-md",
+          tabBar ? "pb-[calc(96px+env(safe-area-inset-bottom))]" : "pb-[calc(24px+env(safe-area-inset-bottom))]",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </main>
+  );
+}
+
+/** Calm empty state: one icon, one line, one optional action. No looping motion. */
+export function EmptyState({
+  icon,
+  title,
+  body,
+  action,
+  className,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body?: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Surface className={cn("s-rise flex flex-col items-center px-6 py-10 text-center", className)}>
+      <span className="grid size-14 place-items-center rounded-full bg-white/[0.06] text-ink-2">{icon}</span>
+      <p className="mt-4 text-[17px] font-semibold">{title}</p>
+      {body ? <p className="mt-1 max-w-[18rem] text-[14px] leading-relaxed text-ink-3">{body}</p> : null}
+      {action ? <div className="mt-5 w-full">{action}</div> : null}
+    </Surface>
+  );
+}
+
+/** Round avatar with an initial fallback and an optional OVR badge. */
+export function Avatar({ src, name, size = 48, ovr, className }: { src?: string | null; name: string; size?: number; ovr?: number; className?: string }) {
+  const initial = (name || "?").trim().charAt(0).toUpperCase() || "?";
+  return (
+    <span className={cn("relative inline-block shrink-0", className)} style={{ width: size, height: size }}>
+      {src ? (
+        <img src={src} alt="" width={size} height={size} loading="lazy" className="size-full rounded-full border border-line-strong object-cover" />
+      ) : (
+        <span className="grid size-full place-items-center rounded-full bg-white/[0.08] font-semibold text-ink-2" style={{ fontSize: size * 0.38 }}>
+          {initial}
+        </span>
+      )}
+      {typeof ovr === "number" ? (
+        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-gold/40 bg-raised px-1.5 font-display text-[12px] leading-[18px] text-gold-soft tabular-nums">
+          {ovr}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Small pill for facts like position or format. */
+export function Tag({ children, tone = "neutral", className }: { children: React.ReactNode; tone?: "neutral" | "volt" | "gold" | "live"; className?: string }) {
+  const tones = {
+    neutral: "bg-white/[0.06] text-ink-2",
+    volt: "bg-volt/15 text-volt",
+    gold: "bg-gold/15 text-gold-soft",
+    live: "bg-live/15 text-live",
+  } as const;
+  return <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-semibold", tones[tone], className)}>{children}</span>;
+}
