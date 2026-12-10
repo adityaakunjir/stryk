@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import hmac
+import os
+
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 from typing import Optional
@@ -296,8 +299,15 @@ async def toggle_match_star(
     return {"success": True, "isStarred": db_stats.isStarred}
 
 @router.get("/profile/fix-all-stats-secret-admin")
-async def fix_all_stats(session: AsyncSession = Depends(get_session)):
-    """Secret endpoint to forcefully fix stats for all existing users in production DB"""
+async def fix_all_stats(
+    x_admin_secret: Optional[str] = Header(default=None),
+    session: AsyncSession = Depends(get_session),
+):
+    """Admin-only: rebuilds every user's base stats. Resets upgrades players have spent points on,
+    so it only runs when STRYK_ADMIN_SECRET is set on the server and sent as the X-Admin-Secret header."""
+    expected = os.getenv("STRYK_ADMIN_SECRET")
+    if not expected or not x_admin_secret or not hmac.compare_digest(x_admin_secret, expected):
+        raise HTTPException(status_code=404, detail="Not Found")
     from app.core.stats import get_initial_stats
     from sqlalchemy import text
     

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlmodel import SQLModel
 import app.models  # noqa: F401
 from app.api.players import router
+from app.api.profile import router as profile_router
 from app.core.auth import get_current_user
 from app.core.database import get_session
 from app.models.player import User
@@ -19,6 +20,7 @@ class SelfEditTests(unittest.IsolatedAsyncioTestCase):
         self.factory = async_sessionmaker(self.engine, expire_on_commit=False)
         self.app = FastAPI()
         self.app.include_router(router)
+        self.app.include_router(profile_router)
 
         async def sessions():
             async with self.factory() as session:
@@ -49,6 +51,12 @@ class SelfEditTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body["goals"], 0)
         self.assertEqual(body["matchesPlayed"], 0)
         self.assertEqual(body["wins"], 0)
+
+    async def test_stat_reset_endpoint_is_closed_without_admin_secret(self):
+        res = await self.client.get("/profile/fix-all-stats-secret-admin")
+        self.assertEqual(res.status_code, 404)
+        res = await self.client.get("/profile/fix-all-stats-secret-admin", headers={"X-Admin-Secret": "guess"})
+        self.assertEqual(res.status_code, 404)
 
 
 if __name__ == "__main__":
