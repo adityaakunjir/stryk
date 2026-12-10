@@ -64,7 +64,7 @@ export default function RootLayout({
                 <AuroraBackground />
                 {children}
                 <RealtimeProvider />
-                <Toaster theme="dark" position="top-center" richColors />
+                <Toaster theme="dark" position="top-center" offset={16} mobileOffset={{ top: "max(12px, env(safe-area-inset-top))" }} toastOptions={{ style: { background: "#1D1D1B", border: "1px solid rgba(255,255,255,0.12)", color: "#F5F3EE", borderRadius: 18, fontSize: 14 } }} />
               </DraftProvider>
             </PlayerProvider>
           </AuthProvider>

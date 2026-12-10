@@ -15,6 +15,9 @@ from datetime import datetime
 
 router = APIRouter(prefix="/players", tags=["players"])
 
+# Profile fields a player may change about themselves.
+SELF_EDITABLE_FIELDS = {"fullName", "username", "avatarUrl", "position", "playStyle", "strongFoot", "bio"}
+
 
 def _card_frame_for_level(level: int) -> str:
     if level >= 16:
@@ -175,8 +178,10 @@ async def update_my_profile(
     update_data = player_update.model_dump(exclude_unset=True)
     if "playstyle" in update_data:
         update_data["playStyle"] = update_data.pop("playstyle")
+    # Ratings and match stats come only from confirmed games, never from the player.
     for key, value in update_data.items():
-        setattr(player, key, value)
+        if key in SELF_EDITABLE_FIELDS:
+            setattr(player, key, value)
 
     _sync_user_card_aliases(player)
     session.add(player)

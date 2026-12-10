@@ -260,7 +260,6 @@ export default function MatchesPage() {
         max_players: formatToPlayers[createFormat] || 22,
         password: createPrivacy === "Private" ? (createPassword || null) : null
       };
-      console.log("[STRYK] Creating match with payload:", payload);
 
       const res = await fetch(`/api/matches`, {
         method: "POST",
@@ -271,7 +270,6 @@ export default function MatchesPage() {
       });
 
       const data = await res.json();
-      console.log("[STRYK] Create match response:", res.status, data);
 
       if (res.ok) {
         setShowCreateModal(false);
