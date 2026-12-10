@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
-import { PlayerCard } from "@/components/player-card";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { ChevronRight, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { FriendActionButton } from "@/components/friend-action-button";
 import { UpgradeOverlay } from "@/components/upgrade-overlay";
-import { ClientBackButton } from "@/components/client-back-button";
+import { PushedHeader } from "@/components/pushed-header";
+import { PlayerCardArt } from "@/components/player-card-art";
+import { Screen, Stat, Surface, Tag } from "@/components/ui/surface";
+import { calculateStats } from "@/lib/stat-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +41,6 @@ async function getUserByUsername(username: string) {
 
   for (const url of urls) {
     try {
-      console.log(`[STRYK Profile] Fetching player profile from: ${url}`);
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) {
         console.warn(`[STRYK Profile] Fetch to ${url} failed with status: ${res.status}`);
@@ -51,12 +52,10 @@ async function getUserByUsername(username: string) {
       if (Array.isArray(data)) {
         const matched = data.find((u: any) => u.username.toLowerCase() === username.toLowerCase());
         if (matched) {
-          console.log(`[STRYK Profile] Successfully found player via search fallback at: ${url}`);
           return matched;
         }
       } else if (data && data.username) {
         // Direct player object
-        console.log(`[STRYK Profile] Successfully fetched player via direct endpoint at: ${url}`);
         return data;
       }
     } catch (e) {
@@ -82,7 +81,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PublicPlayerPage({ params }: Props) {
-  // Determine Friend Status securely at the top to avoid Next.js context loss
   const { userId: clerkId, getToken } = await auth();
 
   const resolvedParams = await params;
@@ -94,17 +92,13 @@ export default async function PublicPlayerPage({ params }: Props) {
     notFound();
   }
 
-  // Format data for PlayerCard
-  const playerData = {
-    id: user.id as any,
-    fullName: user.fullName || "PLAYER NAME",
-    username: user.username,
-    avatar: user.avatarUrl || "",
-    position: user.position || "CAM",
-    secondaryPosition: "",
-    strongFoot: (user.strongFoot as any) || "Left",
-    playStyle: (user.playStyle as any) || "Playmaker",
-    bio: user.bio || "",
+  const player = {
+    fullName: user.fullName || user.username,
+    username: user.username as string,
+    avatar: (user.avatarUrl as string) || "",
+    position: (user.position as string) || "CAM",
+    playStyle: (user.playStyle as string) || "Playmaker",
+    bio: (user.bio as string) || "",
     matchesPlayed: user.matchesPlayed ?? 0,
     wins: user.wins ?? 0,
     draws: user.draws ?? 0,
@@ -114,29 +108,26 @@ export default async function PublicPlayerPage({ params }: Props) {
     tackles: user.tackles ?? 0,
     saves: user.saves ?? 0,
     intercepts: user.intercepts ?? 0,
-    rating: user.OVR ?? user.overall ?? 60};
+    rating: user.OVR ?? user.overall ?? 60,
+  };
+  const stats = calculateStats({ ...user, ...player });
 
-  const wins = playerData.wins;
-  const draws = playerData.draws;
-  const losses = playerData.losses;
+  const { wins, draws, losses } = player;
   const totalMatches = wins + draws + losses;
   const winRate = totalMatches > 0 ? Math.round((wins / totalMatches) * 100) : 0;
-  const winPercent = totalMatches > 0 ? (wins / totalMatches) * 100 : 0;
-  const drawPercent = totalMatches > 0 ? (draws / totalMatches) * 100 : 0;
-  const lossPercent = totalMatches > 0 ? (losses / totalMatches) * 100 : 0;
+  const pct = (n: number) => (totalMatches > 0 ? (n / totalMatches) * 100 : 0);
 
-  // Friend Status fetch
-  let viewerUserId: string | null = null;
+  const isSelf = Boolean(clerkId && user.clerkId && clerkId === user.clerkId);
+
   let friendStatus: "none" | "pending_sent" | "pending_received" | "accepted" = "none";
   let friendRequestId: string | undefined = undefined;
 
-  if (clerkId) {
+  if (clerkId && !isSelf) {
     try {
       const token = await getToken();
-      viewerUserId = clerkId; // We don't have the db id easily, but viewerUserId just needs to be truthy to show the button
       const statusRes = await fetch(`${API_BASE_URL}/friends/status/${user.id}`, {
-        headers: { "Authorization": `Bearer ${token}` },
-        cache: "no-store"
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
       });
       if (statusRes.ok) {
         const statusData = await statusRes.json();
@@ -149,89 +140,87 @@ export default async function PublicPlayerPage({ params }: Props) {
   }
 
   return (
-    <main className="stryk-mobile-shell bg-[#151515] text-white min-h-screen relative overflow-hidden">
+    <Screen>
+      <PushedHeader title={isSelf ? "Your card" : player.fullName} subtitle={`@${player.username}`} fallback="/search" />
 
-      <div className="relative h-full flex flex-col px-6 pt-8 pb-5 max-w-md mx-auto z-10 overflow-y-auto w-full min-h-0">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-2 z-30 shrink-0">
-          <ClientBackButton fallbackRoute="/search" className="w-10 h-10 rounded-full bg-[#151515] border border-white/5 text-white flex items-center justify-center cursor-pointer hover:bg-[#202020] transition shadow-sm" iconSize={18} />
-          <div className="text-[10px] tracking-[0.35em] uppercase text-white/50 font-bold drop-shadow-md">STRYK PROFILE</div>
-          <div className="w-10 h-10" /> {/* Placeholder for balance */}
+      <div className="px-4">
+        <div className="s-reveal mx-auto mt-2 w-[240px]">
+          <PlayerCardArt
+            name={player.fullName}
+            rating={player.rating}
+            position={player.position}
+            playStyle={player.playStyle}
+            avatar={player.avatar || undefined}
+            stats={stats}
+          />
         </div>
 
-        {/* Card Display Area */}
-        <div className="flex flex-col items-center justify-start -mt-6 relative z-20 shrink-0">
-          <div className="relative w-full flex justify-center mb-0">
-            <div className="relative z-10 origin-center transition-transform duration-300 w-full max-w-[280px] aspect-[1417/1878] shrink-0">
-              <PlayerCard player={playerData as any} size="md" />
-            </div>
-          </div>
+        <div className="s-rise mt-5 flex flex-wrap items-center justify-center gap-2" style={{ "--i": 1 } as React.CSSProperties}>
+          <Tag tone="gold">{player.rating} OVR</Tag>
+          <Tag>{player.position}</Tag>
+          <Tag>{player.playStyle}</Tag>
         </div>
+        {player.bio ? (
+          <p className="s-rise mx-auto mt-3 max-w-[300px] text-center text-[15px] leading-relaxed text-ink-2" style={{ "--i": 2 } as React.CSSProperties}>
+            {player.bio}
+          </p>
+        ) : null}
 
-        <div className="mt-6 text-center px-4 relative z-30 flex flex-col items-center max-w-sm mx-auto w-full shrink-0">
-            {/* Premium Stats Box (Refined and slightly smaller) */}
-            <div className="w-full bg-[#151515] rounded-[1.5rem] p-5 border border-white/5 shadow-[0_20px_40px_rgba(0,0,0,0.6)] flex flex-col text-left relative overflow-hidden text-white">
-               {/* Subtle top shine */}
-               <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-               
-               <div className="text-center pb-3 border-b border-white/5 font-semibold text-[10px] tracking-[0.2em] uppercase text-white/60">
-                 <span className="text-white drop-shadow-md font-extrabold">{playerData.position}</span> 
-                 <span className="mx-2 text-[#E8D196] opacity-30">•</span> 
-                 <span className="text-white/90">{playerData.playStyle}</span> 
-                 <span className="mx-2 text-[#E8D196] opacity-30">•</span> 
-                 <span className="text-[#D4F829] font-bold drop-shadow-[0_0_8px_rgba(212,248,41,0.3)]">{playerData.rating} OVR</span>
-               </div>
-               
-               {/* Match History Widget */}
-               <Link href={`/player/${username}/history`} className="mt-3 block group hover:bg-[#202020]/35 transition rounded-xl p-2 -mx-2 cursor-pointer">
-                 <div className="flex justify-between text-[8px] uppercase tracking-[0.2em] text-white/40 font-bold mb-1.5 group-hover:text-white/60 transition">
-                   <span>Match History</span>
-                   <span className="text-[#E8D196]/80">{totalMatches} Matches</span>
-                 </div>
-                 
-                 <div className="flex items-center gap-3 mt-2">
-                   <div className="flex-1">
-                     <div className="flex justify-between text-[9px] font-bold uppercase tracking-wider mb-1.5">
-                       <span className="text-[#D4F829] drop-shadow-sm">{wins} W</span>
-                       <span className="text-white/60">{draws} D</span>
-                       <span className="text-red-400 drop-shadow-sm">{losses} L</span>
-                     </div>
-                     <div className="w-full h-1.5 rounded-full bg-black border border-white/5 overflow-hidden flex shadow-inner">
-                       <div style={{ width: `${winPercent}%` }} className="h-full bg-[#D4F829] shadow-[0_0_10px_rgba(212,248,41,0.4)]" />
-                       <div style={{ width: `${drawPercent}%` }} className="h-full bg-white/20" />
-                       <div style={{ width: `${lossPercent}%` }} className="h-full bg-red-500/80 shadow-[0_0_10px_rgba(239,68,68,0.4)]" />
-                     </div>
-                   </div>
-                   <div className="shrink-0 text-center bg-[#0c0c0c] border border-white/5 rounded-xl px-2 py-1.5 min-w-[3.5rem] shadow-lg group-hover:bg-[#151515] transition">
-                     <div className="text-[6px] uppercase tracking-widest text-[#E8D196]/50 font-bold">Win Rate</div>
-                     <div className="font-display text-xs text-white font-extrabold mt-0.5">{winRate}%</div>
-                   </div>
-                 </div>
-               </Link>
-            </div>
-        </div>
-
-        <div className="mt-6 block pb-6 px-4 relative z-30 max-w-xs mx-auto w-full shrink-0">
-          {viewerUserId && viewerUserId !== user.id ? (
-            <FriendActionButton targetUserId={user.id} initialStatus={friendStatus} requestId={friendRequestId} />
-          ) : !viewerUserId ? (
+        <div className="mt-6">
+          {isSelf ? (
             <Link
               href="/identity"
-              className="w-full flex items-center justify-center rounded-xl py-3 bg-[#D4F829] text-[#151515] font-display tracking-[0.2em] font-bold cursor-pointer hover:bg-[#c5e625] transition duration-200 text-[10px] shadow-[0_10px_20px_-5px_rgba(212,248,41,0.4),inset_0_1px_0_rgba(255,255,255,0.5)] active:scale-95"
+              className="s-press flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong text-[15px] font-semibold text-ink hover:bg-white/[0.06]"
             >
-              CREATE YOUR OWN CARD
+              <PenLine size={18} /> Edit my card
             </Link>
-          ) : null}
+          ) : clerkId ? (
+            <FriendActionButton targetUserId={user.id} initialStatus={friendStatus} requestId={friendRequestId} />
+          ) : (
+            <Link
+              href="/"
+              className="s-press flex h-12 w-full items-center justify-center rounded-full bg-volt text-[15px] font-semibold text-volt-ink"
+            >
+              Make your own card
+            </Link>
+          )}
         </div>
+
+        <Surface className="s-rise mt-4 grid grid-cols-4 gap-2 p-5 text-center" style={{ "--i": 3 } as React.CSSProperties}>
+          <Stat value={player.matchesPlayed || totalMatches} label="Played" />
+          <Stat value={wins} label="Wins" />
+          <Stat value={player.goals} label="Goals" />
+          <Stat value={player.assists} label="Assists" />
+        </Surface>
+
+        <Link href={`/player/${username}/history`} className="s-press s-rise mt-3 block" style={{ "--i": 4 } as React.CSSProperties}>
+          <Surface className="p-5 hover:bg-raised">
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] font-semibold">Match history</span>
+              <span className="flex items-center gap-1 text-[13px] text-ink-3">
+                {totalMatches} {totalMatches === 1 ? "game" : "games"} <ChevronRight size={16} />
+              </span>
+            </div>
+            <div className="mt-4 flex items-end gap-4">
+              <div className="flex-1">
+                <div className="mb-2 flex justify-between text-[12px] font-medium tabular-nums">
+                  <span className="text-ink">{wins} won</span>
+                  <span className="text-ink-3">{draws} drawn</span>
+                  <span className="text-ink-3">{losses} lost</span>
+                </div>
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                  <div style={{ width: `${pct(wins)}%` }} className="h-full bg-ink" />
+                  <div style={{ width: `${pct(draws)}%` }} className="h-full bg-ink-3" />
+                  <div style={{ width: `${pct(losses)}%` }} className="h-full bg-live/70" />
+                </div>
+              </div>
+              <Stat value={`${winRate}%`} label="Win rate" className="text-right" />
+            </div>
+          </Surface>
+        </Link>
       </div>
-      
-      {viewerUserId === user.id && user.needsUpgradeAnimation && (
-        <UpgradeOverlay 
-          level={user.level || 1} 
-          needsUpgrade={true} 
-          onClose={() => {}} 
-        />
-      )}
-    </main>
+
+      {isSelf && user.needsUpgradeAnimation ? <UpgradeOverlay level={user.level || 1} needsUpgrade={true} /> : null}
+    </Screen>
   );
 }

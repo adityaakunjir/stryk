@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Minus, Loader2, ArrowUpRight, Shield, Zap, Target } from "lucide-react";
+import { Plus, Minus, Loader2 } from "lucide-react";
+import { Sheet } from "@/components/ui/sheet";
+import { Surface } from "@/components/ui/surface";
 import { Button } from "@/components/ui/button";
 import { useStrykAuth } from "@/components/auth-provider";
 import { useRouter } from "next/navigation";
@@ -168,164 +169,101 @@ export function ProgressionSpend({ isOpen, onClose }: ProgressionSpendProps) {
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
-            exit={{ opacity: 0 }} 
-            onClick={onClose} 
-            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm" 
-          />
-          <motion.div 
-            initial={{ y: "100%" }} 
-            animate={{ y: 0 }} 
-            exit={{ y: "100%" }} 
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-x-0 bottom-0 z-[101] max-h-[85vh] flex flex-col rounded-t-[2rem] border-t border-[#D4F829]/30 bg-[#111] shadow-[0_-20px_40px_rgba(0,0,0,0.8)]"
-          >
-            <div className="flex justify-between items-center p-6 border-b border-white/5 shrink-0">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Zap size={18} className="text-[#D4F829]" />
-                  <h3 className="font-display text-2xl uppercase italic text-[#E8E8E8] leading-none">Progression</h3>
-                </div>
-                <p className="text-xs text-[#808080] mt-1 uppercase tracking-wider font-bold">Level up your player</p>
-              </div>
-              <button 
-                onClick={onClose} 
-                className="w-10 h-10 rounded-full border border-[#2A2A2A] flex items-center justify-center hover:bg-[#2A2A2A] transition cursor-pointer bg-[#151515]"
-              >
-                <X size={20} className="text-[#808080]" />
-              </button>
+    <Sheet open={isOpen} onClose={onClose} title="Upgrade your stats">
+      {isLoading ? (
+        <div className="grid place-items-center py-20 text-ink-3" role="status">
+          <Loader2 className="animate-spin" size={26} aria-label="Loading" />
+        </div>
+      ) : status ? (
+        <div className="space-y-5 pt-1">
+          <Surface tone="raised" className="grid grid-cols-2 divide-x divide-line p-5">
+            <div className="pr-4">
+              <div className="font-display text-[44px] leading-none tabular-nums text-ink">{availablePoints}</div>
+              <div className="mt-1 text-[13px] text-ink-3">Points to spend</div>
             </div>
-            
-            <div className="p-6 overflow-y-auto overflow-x-hidden relative" style={{ paddingBottom: "env(safe-area-inset-bottom, 24px)" }}>
-              {isLoading ? (
-                <div className="flex justify-center items-center py-20">
-                  <Loader2 className="size-8 animate-spin text-[#D4F829]" />
-                </div>
-              ) : status ? (
-                <div className="space-y-8 pb-32">
-                  <div className="flex flex-col items-center bg-[#151515] rounded-2xl border border-[#D4F829]/20 p-6 shadow-[0_0_30px_rgba(212,248,41,0.05)] relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-                      <Target size={100} />
-                    </div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#808080] mb-2">Available Points</div>
-                    <div className="font-display text-6xl text-[#D4F829] drop-shadow-[0_0_15px_rgba(212,248,41,0.5)]">
-                      {availablePoints}
-                    </div>
-                    <div className="mt-2 text-xs text-[#A28B52] font-bold bg-[#A28B52]/10 px-3 py-1 rounded-full border border-[#A28B52]/20">
-                      Cap: {status.statCap}
-                    </div>
-                  </div>
+            <div className="pl-4">
+              <div className="flex items-baseline gap-2">
+                <span className="font-display text-[44px] leading-none tabular-nums text-gold-soft">{predictedOvr ?? playerData?.rating ?? 60}</span>
+                {isPredicting ? <Loader2 size={14} className="animate-spin text-ink-3" aria-label="Updating" /> : null}
+              </div>
+              <div className="mt-1 text-[13px] text-ink-3">
+                {pointsSpent > 0 ? <>New OVR, from {playerData?.rating || 60}</> : "Your OVR"}
+              </div>
+            </div>
+          </Surface>
 
-                  {status.currentPoints === 0 && pointsSpent === 0 && (
-                    <div className="text-center p-4 bg-white/5 rounded-xl border border-[#D4F829]/20 text-[#D4F829]/80 shadow-[0_0_15px_rgba(212,248,41,0.05)] mt-4">
-                      <p className="text-xs tracking-wide">
-                        You don&apos;t have enough progression points to upgrade your stats. 
-                        Complete matches and level up to earn more points!
-                      </p>
-                    </div>
-                  )}
+          {status.currentPoints === 0 && pointsSpent === 0 && (
+            <p className="rounded-2xl bg-white/[0.04] p-4 text-[14px] text-ink-2">
+              You don&apos;t have any points yet. Play confirmed games to level up and earn them.
+            </p>
+          )}
 
-                  <div className="flex items-center justify-between bg-[#1a1a1a] rounded-xl p-4 border border-white/5">
-                    <span className="text-sm font-bold uppercase tracking-wider text-[#808080]">Projected OVR</span>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl font-bold text-white/50 line-through">{playerData?.rating || 60}</span>
-                      <ArrowUpRight size={16} className="text-[#D4F829]" />
-                      <div className="flex items-center gap-2">
-                        {isPredicting && <Loader2 size={14} className="animate-spin text-[#D4F829]" />}
-                        <span className="font-display text-3xl text-white">{predictedOvr ?? playerData?.rating ?? 60}</span>
+          <div>
+            <div className="mb-2 flex items-baseline justify-between">
+              <h3 className="text-[15px] font-semibold">Your stats</h3>
+              <span className="text-[13px] text-ink-3">Max {status.statCap}</span>
+            </div>
+            <ul className="divide-y divide-line rounded-3xl border border-line bg-surface">
+              {displayStats.map((stat) => {
+                const statData = status.stats[stat];
+                if (!statData) return null;
+                const spent = spendState[stat];
+                const total = statData.current + spent;
+                const atCap = total >= status.statCap;
+                const label = formatLabel(stat);
+                return (
+                  <li key={stat} className="flex items-center gap-3 px-4 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-medium">{label}</div>
+                      <div className="mt-0.5 text-[13px] tabular-nums text-ink-3">
+                        {statData.current}
+                        {spent > 0 ? <> → <span className="text-ink">{total}</span></> : null}
+                        {atCap ? " · maxed" : null}
                       </div>
                     </div>
-                  </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDecrement(stat)}
+                      disabled={spent === 0}
+                      aria-label={`Remove a point from ${label}`}
+                      className="s-press grid size-11 place-items-center rounded-full bg-white/[0.06] text-ink disabled:opacity-30"
+                    >
+                      <Minus size={18} />
+                    </button>
+                    <span className={cn("w-9 text-center font-display text-[22px] tabular-nums", spent > 0 ? "text-ink" : "text-ink-3")}>
+                      {spent > 0 ? `+${spent}` : "0"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleIncrement(stat)}
+                      disabled={availablePoints <= 0 || atCap}
+                      aria-label={`Add a point to ${label}`}
+                      className="s-press grid size-11 place-items-center rounded-full bg-volt text-volt-ink disabled:bg-white/[0.06] disabled:text-ink-3"
+                    >
+                      <Plus size={18} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-                  <div className="space-y-4">
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-[#808080] mb-4 flex items-center gap-2">
-                      <Shield size={14} /> Allocate Attributes
-                    </h4>
-                    
-                    {displayStats.map(stat => {
-                      const statData = status.stats[stat];
-                      if (!statData) return null;
-                      
-                      const spent = spendState[stat];
-                      const total = statData.current + spent;
-                      const atCap = total >= status.statCap;
-                      
-                      return (
-                        <div key={stat} className="flex items-center justify-between p-3 rounded-xl bg-[#151515] border border-white/5 hover:border-white/10 transition">
-                          <div className="w-24">
-                            <div className="text-xs font-bold uppercase tracking-wider text-[#E8E8E8]">{formatLabel(stat)}</div>
-                            <div className="text-[10px] text-[#808080] mt-1">{statData.current} &rarr; {total}</div>
-                          </div>
-                          
-                          <div className="flex items-center gap-3">
-                            <button 
-                              onClick={() => handleDecrement(stat)}
-                              disabled={spent === 0}
-                              className="w-10 h-10 rounded-full border border-white/10 bg-[#202020] flex items-center justify-center text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#2a2a2a] transition active:scale-95 cursor-pointer"
-                            >
-                              <Minus size={16} />
-                            </button>
-                            
-                            <div className="w-12 text-center">
-                              <span className={cn(
-                                "font-display text-2xl",
-                                spent > 0 ? "text-[#D4F829]" : "text-white/50"
-                              )}>
-                                {spent > 0 ? `+${spent}` : "0"}
-                              </span>
-                            </div>
-                            
-                            <button 
-                              onClick={() => handleIncrement(stat)}
-                              disabled={availablePoints <= 0 || atCap}
-                              className={cn(
-                                "w-10 h-10 rounded-full border flex items-center justify-center text-[#151515] transition active:scale-95 cursor-pointer",
-                                availablePoints <= 0 || atCap 
-                                  ? "bg-[#202020] border-white/10 text-white/30 cursor-not-allowed" 
-                                  : "bg-[#D4F829] border-[#D4F829] hover:bg-[#cbf026] shadow-[0_0_10px_rgba(212,248,41,0.3)]"
-                              )}
-                            >
-                              <Plus size={16} />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center py-10 text-red-400">
-                  <p>Failed to load progression data.</p>
-                  <p className="text-xs opacity-70 mt-2">Make sure you have completed the onboarding and check your connection.</p>
-                </div>
-              )}
+          {pointsSpent > 0 && (
+            <div className="sticky bottom-0 -mx-4 bg-surface px-4 pb-1 pt-3">
+              {error && <p role="alert" className="mb-3 text-center text-[14px] text-live">{error}</p>}
+              <Button size="lg" onClick={handleSubmit} disabled={isSubmitting} className="w-full">
+                {isSubmitting ? <><Loader2 className="animate-spin" /> Saving</> : `Use ${pointsSpent} ${pointsSpent === 1 ? "point" : "points"}`}
+              </Button>
             </div>
-
-            {status && pointsSpent > 0 && (
-              <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#111] via-[#111] to-transparent pt-12 pb-8 border-t border-white/5 backdrop-blur-md">
-                {error && <div className="text-red-400 text-xs text-center mb-4 font-bold">{error}</div>}
-                
-                <Button 
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  className="w-full h-14 rounded-full bg-[#D4F829] text-[#111] hover:bg-[#cbf026] font-display text-lg uppercase tracking-widest cursor-pointer shadow-[0_0_30px_-5px_rgba(212,248,41,0.5)]"
-                >
-                  {isSubmitting ? (
-                    <span className="flex items-center gap-2"><Loader2 className="animate-spin" size={20} /> COMMITTING...</span>
-                  ) : (
-                    `CONFIRM UPGRADE (-${pointsSpent} PTS)`
-                  )}
-                </Button>
-              </div>
-            )}
-          </motion.div>
-        </>
+          )}
+        </div>
+      ) : (
+        <div className="py-12 text-center">
+          <p className="text-[15px] font-semibold">Couldn&apos;t load your stats</p>
+          <p className="mt-1 text-[14px] text-ink-3">Check your connection and try again.</p>
+          <Button variant="outline" className="mt-5" onClick={loadStatus}>Try again</Button>
+        </div>
       )}
-    </AnimatePresence>
+    </Sheet>
   );
 }

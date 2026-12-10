@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { UserPlus, UserCheck, Clock, Loader2, UserMinus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 type FriendStatus = "none" | "pending_sent" | "pending_received" | "accepted";
 
@@ -27,9 +28,13 @@ export function FriendActionButton({ targetUserId, initialStatus, requestId }: F
       const data = await res.json();
       if (data.success) {
         setStatus("pending_sent");
+        toast.success("Friend request sent");
+      } else {
+        toast.error("Couldn't send the request. Try again.");
       }
     } catch (error) {
       console.error(error);
+      toast.error("Couldn't reach STRYK. Check your connection.");
     } finally {
       setIsLoading(false);
     }
@@ -52,60 +57,46 @@ export function FriendActionButton({ targetUserId, initialStatus, requestId }: F
       }
     } catch (error) {
       console.error(error);
+      toast.error("Couldn't reach STRYK. Check your connection.");
     } finally {
       setIsLoading(false);
     }
   };
 
+  const base = "s-press flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold disabled:opacity-60";
+
   if (status === "accepted") {
     return (
-      <button disabled className="w-full h-12 rounded-2xl border border-[#D4F829]/30 bg-[#D4F829]/10 text-[#D4F829] font-display tracking-[0.15em] text-xs uppercase flex items-center justify-center gap-2">
-        <UserCheck size={16} />
-        FRIENDS
-      </button>
+      <div className={`${base} border border-line-strong text-ink-2`} role="status">
+        <UserCheck size={18} /> Friends
+      </div>
     );
   }
 
   if (status === "pending_sent") {
     return (
-      <button disabled className="w-full h-12 rounded-2xl border border-white/10 glass-panel text-white/50 font-display tracking-[0.15em] text-xs uppercase flex items-center justify-center gap-2">
-        <Clock size={16} />
-        REQUEST SENT
-      </button>
+      <div className={`${base} border border-line text-ink-3`} role="status">
+        <Clock size={18} /> Request sent
+      </div>
     );
   }
 
   if (status === "pending_received") {
     return (
-      <div className="flex gap-2 w-full">
-        <button
-          onClick={() => handleRespond("accept")}
-          disabled={isLoading}
-          className="flex-1 h-12 rounded-2xl bg-[#D4F829] text-[#151515] font-display tracking-[0.15em] text-xs font-bold uppercase flex items-center justify-center gap-2 hover:bg-[#c5e625] transition disabled:opacity-50 shadow-[0_10px_20px_-10px_rgba(212,248,41,0.4),inset_0_1px_0_rgba(255,255,255,0.4)] active:scale-95"
-        >
-          {isLoading ? <Loader2 className="size-4 animate-spin" /> : <UserCheck size={16} />}
-          ACCEPT
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => handleRespond("reject")} disabled={isLoading} className={`${base} border border-line-strong text-ink hover:bg-white/[0.06]`}>
+          {isLoading ? <Loader2 className="size-4 animate-spin" /> : <UserMinus size={18} />} Decline
         </button>
-        <button
-          onClick={() => handleRespond("reject")}
-          disabled={isLoading}
-          className="flex-1 h-12 rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400 font-display tracking-[0.15em] text-xs uppercase flex items-center justify-center gap-2 hover:bg-red-500/20 transition disabled:opacity-50"
-        >
-          {isLoading ? <Loader2 className="size-4 animate-spin" /> : <UserMinus size={16} />}
-          DECLINE
+        <button onClick={() => handleRespond("accept")} disabled={isLoading} className={`${base} bg-volt text-volt-ink`}>
+          {isLoading ? <Loader2 className="size-4 animate-spin" /> : <UserCheck size={18} />} Accept
         </button>
       </div>
     );
   }
 
   return (
-    <button
-      onClick={handleSendRequest}
-      disabled={isLoading}
-      className="w-full h-12 rounded-2xl bg-[#D4F829] text-[#151515] font-display tracking-[0.15em] text-xs uppercase font-bold flex items-center justify-center gap-2 cursor-pointer hover:bg-[#c5e625] transition duration-200 shadow-[0_15px_30px_-10px_rgba(212,248,41,0.5),inset_0_1px_0_rgba(255,255,255,0.5)] disabled:opacity-50 active:scale-95"
-    >
-      {isLoading ? <Loader2 className="size-4 animate-spin" /> : <UserPlus size={16} />}
-      ADD FRIEND
+    <button onClick={handleSendRequest} disabled={isLoading} className={`${base} bg-volt text-volt-ink`}>
+      {isLoading ? <Loader2 className="size-4 animate-spin" /> : <UserPlus size={18} />} Add friend
     </button>
   );
 }
