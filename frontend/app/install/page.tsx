@@ -1,21 +1,21 @@
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { InstallApp } from "@/components/install-app";
 
 export default function InstallPage() {
   return (
     <main
-      className="fixed inset-0 z-10 overflow-y-auto overscroll-contain bg-[#151515] px-6 text-white"
-      style={{
-        paddingTop: "calc(2.5rem + env(safe-area-inset-top))",
-        paddingBottom: "calc(2.5rem + env(safe-area-inset-bottom))",
-        WebkitOverflowScrolling: "touch",
-      }}
+      className="fixed inset-0 z-10 overflow-y-auto overscroll-contain bg-ground px-4 text-ink"
+      style={{ paddingTop: "max(12px, env(safe-area-inset-top))", paddingBottom: "calc(32px + env(safe-area-inset-bottom))" }}
     >
       <div className="mx-auto max-w-md">
-        <Link href="/" className="text-sm text-white/60 hover:text-white">← Back to STRYK</Link>
-        <img src="/pwa/icon-192.png" alt="STRYK" width={80} height={80} className="mt-8 rounded-2xl" />
-        <h1 className="mb-3 mt-5 text-3xl font-black">STRYK. On your home screen.</h1>
-        <p className="mb-8 text-white/65">Your football identity, one tap away. No app store download needed.</p>
+        <Link href="/" aria-label="Back" className="s-press -ml-1 grid size-11 place-items-center rounded-full text-ink hover:bg-white/[0.06]">
+          <ChevronLeft size={22} />
+        </Link>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/pwa/icon-192.png" alt="" width={72} height={72} className="mt-4 rounded-[20px]" />
+        <h1 className="mt-5 text-[28px] font-semibold leading-tight tracking-tight">Put STRYK on your home screen</h1>
+        <p className="mb-6 mt-2 text-[15px] text-ink-2">One tap to your card and your games. No app store needed.</p>
         <InstallApp />
       </div>
     </main>
