@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
 import { toast } from "sonner";
 
 interface CloseMatchModalProps {
@@ -37,87 +38,55 @@ export function CloseMatchModal({ isOpen, onClose, matchId, teamAName = "Team A"
 
       const data = await res.json();
       if (data.success) {
-        toast.success("Match closed successfully!");
+        toast.success("Game ended. Players can now add their stats.");
         onClose();
         // Pusher event will handle the redirect/UI update
       } else {
-        toast.error(data.message || "Failed to close match.");
+        toast.error(data.message || "Couldn't end the game. Try again.");
       }
     } catch (err) {
       console.error(err);
-      toast.error("An error occurred while closing match.");
+      toast.error("Couldn't reach STRYK. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  if (!isOpen) return null;
+  const scoreInput = (label: string, value: string, set: (v: string) => void) => (
+    <label className="flex flex-1 flex-col items-center gap-2">
+      <span className="max-w-full truncate text-[13px] font-medium text-ink-2" title={label}>{label}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={99}
+        value={value}
+        onChange={(e) => set(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
+        placeholder="0"
+        className="h-20 w-full rounded-3xl border border-line bg-raised text-center font-display text-[44px] text-ink outline-none placeholder:text-ink-3 focus:border-volt/60 focus:ring-2 focus:ring-volt/20"
+      />
+    </label>
+  );
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/60 "
-          onClick={onClose}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-sm bg-[#0a0a0a] border border-white/10 rounded-3xl p-6 shadow-2xl flex flex-col"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="font-display text-2xl uppercase italic tracking-wide text-white">Close Match</h3>
-              <p className="text-xs text-white/40 mt-1">Optional: Enter the final scoreline</p>
-            </div>
-            <button onClick={onClose} className="p-2 rounded-full hover:glass-panel0 text-white/50 hover:text-white transition">
-              <X size={20} />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-xs font-bold text-white/60 uppercase tracking-widest truncate max-w-[80px]" title={teamAName}>{teamAName}</span>
-              <input
-                type="number"
-                value={scoreA}
-                onChange={(e) => setScoreA(e.target.value)}
-                placeholder="0"
-                className="w-16 h-16 bg-white/[0.02] border border-white/10 rounded-2xl text-center text-3xl font-display text-white placeholder-white/20 focus:outline-none focus:border-[#C6FF00] focus:ring-1 focus:ring-[#C6FF00] transition"
-              />
-            </div>
-            
-            <div className="text-2xl font-display text-white/40">-</div>
-
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-xs font-bold text-white/60 uppercase tracking-widest truncate max-w-[80px]" title={teamBName}>{teamBName}</span>
-              <input
-                type="number"
-                value={scoreB}
-                onChange={(e) => setScoreB(e.target.value)}
-                placeholder="0"
-                className="w-16 h-16 bg-white/[0.02] border border-white/10 rounded-2xl text-center text-3xl font-display text-white placeholder-white/20 focus:outline-none focus:border-[#C6FF00] focus:ring-1 focus:ring-[#C6FF00] transition"
-              />
-            </div>
-          </div>
-
-          <p className="text-xs text-center text-white/40 mb-6 px-4">
-            Closing the match will trigger the stats submission process for all players in the lobby.
-          </p>
-
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="w-full h-12 rounded-2xl bg-red-500 text-white font-display tracking-[0.2em] uppercase font-bold transition duration-200 hover:bg-red-600 disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {loading ? <Loader2 size={18} className="animate-spin" /> : "CONFIRM CLOSE"}
-          </button>
-        </motion.div>
+    <Sheet open={isOpen} onClose={onClose} title="End this game">
+      <p className="-mt-1 text-[14px] text-ink-3">Add the final score if you have it. Every player is then asked for their stats.</p>
+      <div className="mt-5 flex items-end gap-3">
+        {scoreInput(teamAName, scoreA, setScoreA)}
+        <span className="pb-6 font-display text-[28px] text-ink-3" aria-hidden="true">–</span>
+        {scoreInput(teamBName, scoreB, setScoreB)}
       </div>
-    </AnimatePresence>
+      <div className="mt-6 grid grid-cols-2 gap-2">
+        <Button variant="outline" size="lg" onClick={onClose} disabled={loading}>Not yet</Button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={loading}
+          className="s-press flex h-12 items-center justify-center gap-2 rounded-full bg-live text-[15px] font-semibold text-ground disabled:opacity-50"
+        >
+          {loading ? <Loader2 size={18} className="animate-spin" /> : "End game"}
+        </button>
+      </div>
+    </Sheet>
   );
 }
