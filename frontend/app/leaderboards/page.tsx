@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Crown, Globe, Home, Medal, Trophy, User, Users } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Crown, Medal, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TabBar } from "@/components/tab-bar";
 
 type Category = "ovr" | "xp" | "goals" | "assists" | "cleanSheets";
 type Timeframe = "allTime" | "monthly" | "weekly";
@@ -218,7 +219,7 @@ export default function LeaderboardsPage() {
       </div>
 
       <MyRankStrip me={me} category={category} />
-      <BottomNav active="ranks" onSquad={() => router.push("/home")} />
+      <TabBar />
     </main>
   );
 }
@@ -334,25 +335,3 @@ function frameClasses(frame: string) {
   return { border: "border-[#9B6746]", bg: "bg-[#9B6746]/16" };
 }
 
-function BottomNav({ active, onSquad }: { active: "home" | "matches" | "ranks" | "squad" | "profile"; onSquad: () => void }) {
-  const router = useRouter();
-  return (
-    <div className="fixed bottom-0 z-40 flex h-[80px] w-full max-w-md items-center justify-between border-t border-white/10 bg-black/45 px-3 shadow-[0_-15px_40px_rgba(0,0,0,0.8)] backdrop-blur-xl">
-      <NavTab icon={<Home size={20} />} label="HOME" active={active === "home"} onClick={() => router.push("/home")} />
-      <NavTab icon={<Globe size={20} />} label="MATCH" active={active === "matches"} onClick={() => router.push("/matches")} />
-      <NavTab icon={<Trophy size={20} />} label="RANKS" active={active === "ranks"} onClick={() => router.push("/leaderboards")} />
-      <NavTab icon={<Users size={20} />} label="SQUAD" active={active === "squad"} onClick={onSquad} />
-      <NavTab icon={<User size={20} />} label="PROFILE" active={active === "profile"} onClick={() => router.push("/settings")} />
-    </div>
-  );
-}
-
-function NavTab({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="relative flex h-full w-[56px] flex-col items-center justify-center pt-1">
-      {active && <div className="absolute top-0 h-[3px] w-7 rounded-b-full bg-[#D4F829] shadow-[0_0_12px_rgba(212,248,41,0.9)]" />}
-      <div className={cn("transition", active ? "text-[#D4F829]" : "text-white/40")}>{icon}</div>
-      <span className={cn("mt-1.5 text-[8px] font-black uppercase tracking-[0.12em]", active ? "text-[#D4F829]" : "text-white/40")}>{label}</span>
-    </button>
-  );
-}

@@ -32,6 +32,25 @@
   --stryk-success: #4ADE80;
   --stryk-warning: #FBBF24;
   --stryk-error: #EF4444;
+
+  /* STRYK design system v2 ("everyday energy, elite card").
+     One ground, one action colour (volt), gold only for earned status. */
+  --s-ground: #0B0B0A;
+  --s-surface: #151515;
+  --s-raised: #1D1D1B;
+  --s-line: rgba(255, 255, 255, 0.08);
+  --s-line-strong: rgba(255, 255, 255, 0.16);
+  --s-ink: #F5F3EE;
+  --s-ink-2: rgba(245, 243, 238, 0.72);
+  --s-ink-3: rgba(245, 243, 238, 0.54);
+  --s-volt: #D4F829;
+  --s-volt-ink: #0B0B0A;
+  --s-gold: #C9A45C;
+  --s-gold-soft: #E8D196;
+  --s-live: #FF5A4E;
+  --s-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --s-dur-ui: 180ms;
+  --s-dur-reveal: 420ms;
 }
 
 @theme inline {
@@ -46,6 +65,20 @@
   --color-stryk-elevated: var(--stryk-elevated);
   --color-stryk-text-secondary: var(--stryk-text-secondary);
   --color-stryk-text-muted: var(--stryk-text-muted);
+  --color-ground: var(--s-ground);
+  --color-surface: var(--s-surface);
+  --color-raised: var(--s-raised);
+  --color-line: var(--s-line);
+  --color-line-strong: var(--s-line-strong);
+  --color-ink: var(--s-ink);
+  --color-ink-2: var(--s-ink-2);
+  --color-ink-3: var(--s-ink-3);
+  --color-volt: var(--s-volt);
+  --color-volt-ink: var(--s-volt-ink);
+  --color-gold: var(--s-gold);
+  --color-gold-soft: var(--s-gold-soft);
+  --color-live: var(--s-live);
+  --ease-snap: var(--s-ease-out);
 }
 
 *,
@@ -280,4 +313,48 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
 @keyframes stryk-gate-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-14px); }
+}
+
+/* =========================================
+   DESIGN SYSTEM v2 helpers
+   ========================================= */
+
+/* Tactile press feedback for every tappable surface. */
+.s-press {
+  transition: transform var(--s-dur-ui) var(--s-ease-out), background-color var(--s-dur-ui) var(--s-ease-out), border-color var(--s-dur-ui) var(--s-ease-out);
+}
+.s-press:active {
+  transform: scale(0.97);
+}
+
+/* Entrance: once, staggered by --i (50 ms steps). */
+@keyframes s-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.s-rise {
+  animation: s-rise var(--s-dur-reveal) var(--s-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+/* One gilt foil pass across the card when it appears (never loops). */
+@keyframes s-foil {
+  from { transform: translateX(-120%) skewX(-12deg); }
+  to { transform: translateX(220%) skewX(-12deg); }
+}
+.s-foil {
+  transform: translateX(-120%) skewX(-12deg);
+  animation: s-foil 1100ms var(--s-ease-out) 350ms both;
+}
+
+.s-no-scrollbar {
+  scrollbar-width: none;
+}
+.s-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-rise, .s-foil { animation: none; }
+  .s-press:active { transform: none; }
 }
