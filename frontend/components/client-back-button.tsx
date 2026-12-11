@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import React from "react";
+import { ChevronLeft } from "lucide-react";
+import { useBack } from "@/lib/use-back";
+import { cn } from "@/lib/utils";
 
 interface ClientBackButtonProps {
   className?: string;
@@ -10,17 +10,16 @@ interface ClientBackButtonProps {
   fallbackRoute?: string;
 }
 
-export function ClientBackButton({ className = "", iconSize = 18, fallbackRoute = "/" }: ClientBackButtonProps) {
-  const router = useRouter();
-
+export function ClientBackButton({ className, iconSize = 22, fallbackRoute = "/home" }: ClientBackButtonProps) {
+  const onBack = useBack(fallbackRoute);
   return (
     <button
-      onClick={() => {
-        router.back();
-      }}
-      className={className}
+      type="button"
+      onClick={onBack}
+      aria-label="Back"
+      className={cn("s-press grid size-11 place-items-center rounded-full text-ink hover:bg-white/[0.06]", className)}
     >
-      <ArrowLeft size={iconSize} />
+      <ChevronLeft size={iconSize} />
     </button>
   );
 }

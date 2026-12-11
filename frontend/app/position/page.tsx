@@ -1,23 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  Footprints,
-  Info,
-  Target,
-  Zap,
-  Loader2,
-  AlertTriangle
-} from "lucide-react";
+import { Check, Footprints, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Surface, labelClass } from "@/components/ui/surface";
 import { usePlayer } from "@/components/player-context";
+import { OnboardingShell } from "@/components/onboarding-shell";
 import { cn } from "@/lib/utils";
 
 const positions = [
@@ -67,22 +57,11 @@ const smartSecondary: Record<string, string[]> = {
   "RW": ["RM", "ST", "CAM"],
 };
 
-function Stepper() {
-  return (
-    <div className="flex items-center gap-3 text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-white/40">
-      <div className="flex items-center gap-1.5 text-white/60">
-        Identity <Check size={12} className="text-[#D4F829]" strokeWidth={3} />
-      </div>
-      <div className="w-4 sm:w-6 h-[1px] bg-white/10" />
-      <div className="text-white font-black flex items-center gap-1.5 drop-shadow-sm">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#D4F829] shadow-[0_0_8px_rgba(212,248,41,0.8)]" />
-        Position
-      </div>
-      <div className="w-4 sm:w-6 h-[1px] bg-white/10" />
-      <div>Style</div>
-    </div>
-  );
-}
+const uniquePositions = positions.reduce((acc, p) => {
+  const code = p.codeDisplay || p.code;
+  if (!acc.some((x) => x.code === code)) acc.push({ code, name: p.name });
+  return acc;
+}, [] as { code: string; name: string }[]);
 
 export default function PositionPage() {
   const router = useRouter();
@@ -91,19 +70,8 @@ export default function PositionPage() {
   const [selectedPosition, setSelectedPosition] = useState(playerData?.position || "CAM");
   const [secondaryPosition, setSecondaryPosition] = useState(playerData?.secondaryPosition || "");
   const [strongFoot, setStrongFoot] = useState<"Left" | "Right">(playerData?.strongFoot || "Left");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  
-  const [showToast, setShowToast] = useState(true);
-  const [showSkipModal, setShowSkipModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Auto-dismiss toast
-    const timer = setTimeout(() => setShowToast(false), 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     if (playerData) {
@@ -113,33 +81,17 @@ export default function PositionPage() {
         if (playerData.strongFoot && playerData.strongFoot !== strongFoot) setStrongFoot(playerData.strongFoot);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerData]);
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call and Analytics event
-    console.log("Analytics: position_selected", selectedPosition);
-    console.log("Analytics: step2_completed");
-
-    updatePlayerData({ 
-      position: selectedPosition, 
-      secondaryPosition: secondaryPosition, 
-      strongFoot: strongFoot 
-    });
-
+    updatePlayerData({ position: selectedPosition, secondaryPosition, strongFoot });
     setTimeout(() => {
       setIsSuccess(true);
-      setTimeout(() => {
-        router.push("/play-style");
-      }, 800);
-    }, 600);
-  };
-
-  const handleSkip = () => {
-    console.log("Analytics: step2_skipped");
-    router.push("/play-style");
+      setTimeout(() => router.push("/play-style"), 500);
+    }, 400);
   };
 
   const handleSelectPosition = (code: string) => {
@@ -153,309 +105,135 @@ export default function PositionPage() {
     updatePlayerData({ position: cleanCode, secondaryPosition: newSec });
   };
 
+  const setSecondary = (code: string) => {
+    setSecondaryPosition(code);
+    updatePlayerData({ secondaryPosition: code });
+  };
+
+  const setFoot = (foot: "Left" | "Right") => {
+    setStrongFoot(foot);
+    updatePlayerData({ strongFoot: foot });
+  };
+
   const roleInfo = positionRoles[selectedPosition] || positionRoles["CAM"];
   const suggestedSecondaries = smartSecondary[selectedPosition] || [];
+  const otherPositions = uniquePositions.filter((p) => p.code !== selectedPosition && !suggestedSecondaries.includes(p.code));
 
   return (
-    <main className="stryk-mobile-shell bg-[#151515] text-white">
-      {/* Custom Animated Success Toast */}
-      <AnimatePresence>
-        {showToast && (
-          <motion.div 
-            initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 10 }} exit={{ opacity: 0, y: -50, filter: "blur(10px)" }}
-            className="fixed top-safe inset-x-4 z-50 flex justify-center pointer-events-none"
-          >
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 glass-panel p-3 pr-5 shadow-[0_20px_40px_rgba(0,0,0,0.5)] ">
-              <div className="w-8 h-8 rounded-full bg-[#C6FF00] flex items-center justify-center text-white">
-                <Check size={16} strokeWidth={3} />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-white uppercase tracking-wider">Identity Created</div>
-                <div className="text-[10px] text-white/50">Let&apos;s build your player profile.</div>
-              </div>
+    <OnboardingShell
+      step={2}
+      title="Where do you play?"
+      subtitle="Tap your main position. Hosts use it to balance teams."
+      onBack={() => router.push("/identity")}
+      footer={
+        <Button type="submit" form="position-form" disabled={isSubmitting || isSuccess} size="lg" className="w-full">
+          {isSuccess ? <><Check /> Saved</> : isSubmitting ? <><Loader2 className="animate-spin" /> Saving</> : "Continue"}
+        </Button>
+      }
+    >
+      <form id="position-form" onSubmit={handleNext} className="space-y-6">
+        {/* Pitch: attack at the top, keeper at the bottom. */}
+        <Surface className="s-rise overflow-hidden p-3" style={{ "--i": 1 } as React.CSSProperties}>
+          <div className="relative aspect-[4/5] w-full rounded-2xl bg-[#10140C]" role="radiogroup" aria-label="Main position">
+            <div className="pointer-events-none absolute inset-3 rounded-lg border border-white/10" aria-hidden="true">
+              <div className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
+              <div className="absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10" />
+              <div className="absolute left-1/2 top-0 h-[16%] w-[48%] -translate-x-1/2 border-x border-b border-white/10" />
+              <div className="absolute bottom-0 left-1/2 h-[16%] w-[48%] -translate-x-1/2 border-x border-t border-white/10" />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <section data-scroll-panel className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-5 pb-4 pt-6 overflow-y-auto min-h-0"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        <motion.header 
-          initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-          className="flex items-center justify-between gap-4"
-        >
-          <Button asChild variant="ghost" size="icon" aria-label="Back to Identity" className="w-10 h-10 rounded-full bg-[#151515] border border-white/5 text-white flex items-center justify-center cursor-pointer hover:bg-[#202020] transition shadow-sm relative z-10">
-            <Link href="/identity">
-              <ArrowLeft size={18} strokeWidth={2} />
-            </Link>
-          </Button>
-          <Stepper />
-          <div className="w-10 h-10" />
-        </motion.header>
-
-        <div className="mx-auto mt-6 flex w-full max-w-[56rem] flex-col items-center pb-8">
-
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}
-            className="text-center mt-6"
-          >
-            <h2 className="font-display text-[2.5rem] sm:text-6xl font-black italic uppercase leading-none tracking-tight text-[#3A332C] drop-shadow-sm">
-               WHERE DO<br/>
-               <span className="text-[#A28B52]">YOU PLAY?</span>
-             </h2>
-             <p className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#A28B52]">
-               Pick your primary position
-             </p>
-          </motion.div>
-
-          {/* Live Mini Card Continuity */}
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.2 }} className="mt-6 flex items-center justify-center pointer-events-none">
-            <div className="flex items-center gap-4 rounded-full border border-white/5 bg-[#151515] p-2 pr-6 shadow-sm">
-              {playerData?.avatar ? (
-                <img src={playerData.avatar} alt="Avatar" className="w-10 h-10 rounded-full object-cover border border-white/10" />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-[#202020] flex items-center justify-center">
-                  <div className="w-5 h-5 rounded-full bg-black/20" />
-                </div>
-              )}
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-white">{playerData?.fullName || "Player Name"}</span>
-                <div className="flex items-center gap-2 mt-0.5 text-[9px] font-bold tracking-[0.1em] text-[#A28B52]">
-                  {selectedPosition} <span className="text-white/30">•</span> {strongFoot} Foot
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          <form onSubmit={handleNext} className="mt-8 w-full max-w-4xl mx-auto space-y-6 text-white relative z-10">
-            
-            {/* Tactical Pitch Selector */}
-            <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }} className="rounded-[2rem] bg-[#0c0c0c] border border-white/5 p-5 shadow-[0_28px_50px_rgba(0,0,0,0.5)]">
-              
-              {/* Pitch layout */}
-              <div className="relative aspect-[1.3] w-full overflow-visible rounded-xl border border-white/5 bg-transparent sm:aspect-[1.8]">
-                <div className="absolute inset-3 border border-[#2A2A2A] rounded" />
-                <div className="absolute left-3 right-3 top-1/2 h-px bg-[#2A2A2A]" />
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border border-[#2A2A2A]" />
-
-                {positions.map((p, i) => {
-                  const displayCode = p.codeDisplay || p.code.split("_")[0];
-                  const isActive = selectedPosition === displayCode;
-                  const isHovered = hoveredNode === displayCode;
-                  
-                  return (
-                    <motion.div
-                      key={i}
-                      className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
-                      style={{ left: `${p.x}%`, top: `${p.y}%` }}
-                    >
-                      <motion.button
-                        type="button"
-                        onClick={() => handleSelectPosition(p.code)}
-                        onMouseEnter={() => setHoveredNode(displayCode)}
-                        onMouseLeave={() => setHoveredNode(null)}
-                        className={cn(
-                          "flex items-center justify-center rounded-full font-display text-[9px] tracking-wider cursor-pointer sm:text-xs transition-colors",
-                          isActive ? "w-9 h-9 sm:w-11 sm:h-11 bg-[#D4F829] text-[#151515]" : "w-7 h-7 sm:w-9 sm:h-9 bg-[#151515] border border-white/5 text-white/40 hover:text-white hover:border-[#D4F829]/50"
-                        )}
-                        layout
-                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                        animate={{
-                          scale: isActive ? 1.1 : 1,
-                          opacity: isActive ? 1 : 0.6,
-                          boxShadow: isActive ? "0 0 20px rgba(198,255,0,0.5)" : "none",
-                        }}
-                      >
-                        {displayCode}
-                      </motion.button>
-                      
-                      {/* Removed breathing glow for active node for cleaner look */}
-
-                      {/* Tooltip on Hover/Active */}
-                      <AnimatePresence>
-                        {(isHovered || isActive) && (
-                          <motion.div
-                            key="tooltip"
-                            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                            animate={{ opacity: isActive ? 1 : 0.8, y: -45, scale: 1 }}
-                            exit={{ opacity: 0, y: 0, scale: 0.9 }}
-                            className="absolute left-1/2 -translate-x-1/2 w-max max-w-[140px] pointer-events-none z-20"
-                          >
-                            <div className="bg-[#151515] border border-white/5 rounded-lg p-2 text-center shadow-xl">
-                              <div className="text-[9px] font-bold text-[#D4F829] uppercase tracking-wider">{positionRoles[displayCode]?.role}</div>
-                              {isActive && <div className="text-[8px] text-white/60 mt-0.5 leading-tight">{positionRoles[displayCode]?.desc}</div>}
-                            </div>
-                            <div className="w-2 h-2 bg-[#151515] border-b border-r border-white/5 rotate-45 mx-auto -mt-1" />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </motion.section>
-
-            {/* Role Cards & Secondary Suggestions */}
-            <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.45 }} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              
-              {/* PRIMARY ROLE CARD */}
-              <div className="rounded-[1.2rem] bg-[#151515] border border-white/5 p-5 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-4 opacity-5">
-                  <Target size={64} className="text-[#E8E8E8]" />
-                </div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#A28B52] mb-1">
-                  PRIMARY ROLE
-                </div>
-                <div className="font-display text-3xl leading-none text-white">{selectedPosition}</div>
-                <div className="mt-2 text-xs font-bold text-[#D4F829] uppercase tracking-wider">{roleInfo.role}</div>
-                <p className="mt-1 text-[11px] text-[#808080] leading-relaxed max-w-[80%]">{roleInfo.desc}</p>
-              </div>
-
-              {/* SECONDARY ROLE CARD */}
-              <div className="rounded-[1.2rem] bg-[#151515] border border-white/5 p-5 flex flex-col justify-between">
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#A28B52] mb-1">
-                    SECONDARY (OPTIONAL)
-                  </div>
-                  
-                  {secondaryPosition ? (
-                    <>
-                      <div className="font-display text-3xl leading-none text-white flex items-center justify-between">
-                        {secondaryPosition}
-                        <button type="button" onClick={() => { setSecondaryPosition(""); updatePlayerData({ secondaryPosition: "" }); }} className="text-[10px] font-bold uppercase tracking-wider text-[#808080] hover:text-red-400 transition-colors cursor-pointer">Remove</button>
-                      </div>
-                      <div className="mt-2 text-xs font-bold text-[#808080] uppercase tracking-wider">{positionRoles[secondaryPosition]?.role}</div>
-                    </>
-                  ) : (
-                    <div className="font-display text-xl leading-none text-[#404040] italic">None Selected</div>
-                  )}
-                </div>
-
-                <div className="mt-4">
-                  {suggestedSecondaries.length > 0 && !secondaryPosition && (
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      {suggestedSecondaries.map(pos => (
-                        <button key={pos} type="button" onClick={() => { setSecondaryPosition(pos); updatePlayerData({ secondaryPosition: pos }); }} className="px-3 py-1.5 rounded-lg bg-[#1a1a1a] border border-white/5 text-[10px] font-bold text-[#808080] hover:border-[#D4F829]/50 hover:text-[#E8E8E8] uppercase tracking-wider transition cursor-pointer">
-                          + {pos}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  
-                  <div className="relative">
-                    <button type="button" onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="h-10 w-full flex items-center justify-between rounded-xl bg-[#1a1a1a] border border-white/5 px-4 text-xs font-bold text-[#808080] hover:text-white transition cursor-pointer">
-                      Select other position... <ChevronDown size={14} />
-                    </button>
-                    <AnimatePresence>
-                      {isDropdownOpen && (
-                        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="absolute bottom-full mb-2 w-full max-h-48 overflow-y-auto rounded-xl border border-white/15 bg-[#1a1a1a] p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.8)] z-50">
-                          {positions.filter(p => p.code.split("_")[0] !== selectedPosition).reduce((acc, current) => {
-                            const code = current.code.split("_")[0];
-                            if (!acc.find(item => item.code.split("_")[0] === code)) acc.push(current);
-                            return acc;
-                          }, [] as typeof positions).map((p) => {
-                            const displayCode = p.code.split("_")[0];
-                            return (
-                              <button key={p.code} onClick={() => { setSecondaryPosition(displayCode); setIsDropdownOpen(false); updatePlayerData({ secondaryPosition: displayCode }); }} className="block w-full rounded-lg px-4 py-2.5 text-left text-xs font-bold text-white/70 hover:bg-[#C6FF00]/10 hover:text-[#C6FF00] cursor-pointer" type="button">
-                                {displayCode} <span className="font-normal text-white/40 ml-2">{p.name}</span>
-                              </button>
-                            );
-                          })}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </div>
-              </div>
-            </motion.section>
-
-            {/* Strong Foot */}
-            <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.6 }} className="rounded-[1.2rem] bg-[#151515] border border-white/5 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#A28B52]">Strong Foot</div>
-                <p className="mt-0.5 text-[11px] text-[#808080]">Which foot do you trust the most?</p>
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:w-[300px]">
+            {positions.map((p) => {
+              const displayCode = p.codeDisplay || p.code.split("_")[0];
+              const isActive = selectedPosition === displayCode;
+              const isSecondary = secondaryPosition === displayCode;
+              return (
                 <button
-                  onClick={() => { setStrongFoot("Left"); updatePlayerData({ strongFoot: "Left" }); }}
-                  className={cn(
-                    "flex h-[52px] items-center justify-center gap-2 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer",
-                    strongFoot === "Left" ? "border border-[#D4F829] bg-[#D4F829]/10 text-[#D4F829]" : "bg-[#1a1a1a] border border-white/5 text-white/50 hover:text-white"
-                  )}
+                  key={p.code}
                   type="button"
-                >
-                  <Footprints size={14} className={strongFoot === "Left" ? "text-[#D4F829]" : "opacity-50"} />
-                  LEFT
-                </button>
-                <button
-                  onClick={() => { setStrongFoot("Right"); updatePlayerData({ strongFoot: "Right" }); }}
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={`${p.name} (${displayCode})`}
+                  onClick={() => handleSelectPosition(p.code)}
                   className={cn(
-                    "flex h-[52px] items-center justify-center gap-2 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer",
-                    strongFoot === "Right" ? "border border-[#D4F829] bg-[#D4F829]/10 text-[#D4F829]" : "bg-[#1a1a1a] border border-white/5 text-white/50 hover:text-white"
+                    "s-press absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[12px] font-bold",
+                    isActive
+                      ? "z-10 bg-volt text-volt-ink ring-4 ring-volt/20"
+                      : isSecondary
+                        ? "border border-volt/60 bg-raised text-volt"
+                        : "border border-line-strong bg-raised text-ink-2 hover:text-ink",
                   )}
-                  type="button"
+                  style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 >
-                  <Footprints size={14} className={strongFoot === "Right" ? "text-[#D4F829]" : "opacity-50"} style={{ transform: "scaleX(-1)" }} />
-                  RIGHT
+                  {displayCode}
                 </button>
-              </div>
-            </motion.section>
+              );
+            })}
+          </div>
+          <div className="px-1 pb-1 pt-3" aria-live="polite">
+            <p className="text-[17px] font-semibold">
+              {selectedPosition} <span className="font-normal text-ink-3">· {roleInfo.role}</span>
+            </p>
+            <p className="mt-0.5 text-[14px] text-ink-3">{roleInfo.desc}</p>
+          </div>
+        </Surface>
 
-            {/* CTA Button 2.0 */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.75 }} className="mt-10 relative group pb-4">
-              <div className="absolute -inset-1 bg-[#D4F829]/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-              <motion.button 
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.97 }}
-                disabled={isSubmitting || isSuccess}
-                className="relative w-full h-[60px] rounded-full bg-[#D4F829] text-[#151515] font-display tracking-[0.15em] uppercase font-bold flex items-center justify-center gap-2 cursor-pointer transition hover:bg-[#cbf026] disabled:opacity-50 overflow-hidden shadow-[0_0_0_0_rgba(212,248,41,0)] hover:shadow-[0_0_30px_-5px_rgba(212,248,41,0.6)] text-[15px]" 
-                type="submit"
-              >
-                
-                {isSuccess ? (
-                  <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-2">
-                    <Check className="size-5 stroke-[3]" /> SAVED
-                  </motion.div>
-                ) : isSubmitting ? (
-                  <>
-                    <Loader2 className="size-5 animate-spin" /> SAVING POSITION...
-                  </>
-                ) : (
-                  <>
-                    CONTINUE <ArrowLeft className="rotate-180 size-4" strokeWidth={3} />
-                  </>
+        <section className="s-rise" style={{ "--i": 2 } as React.CSSProperties}>
+          <p className={labelClass}>Second position <span className="font-normal text-ink-3">(optional)</span></p>
+          <div className="flex flex-wrap gap-2">
+            {suggestedSecondaries.map((pos) => (
+              <button
+                key={pos}
+                type="button"
+                aria-pressed={secondaryPosition === pos}
+                onClick={() => setSecondary(secondaryPosition === pos ? "" : pos)}
+                className={cn(
+                  "s-press h-10 rounded-full px-4 text-[14px] font-semibold",
+                  secondaryPosition === pos ? "bg-ink text-ground" : "bg-white/[0.06] text-ink-2 hover:bg-white/[0.1]",
                 )}
-              </motion.button>
-            </motion.div>
-          </form>
-        </div>
-      </section>
-
-      {/* Skip Confirmation Modal */}
-      <AnimatePresence>
-        {showSkipModal && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60  p-4"
-          >
-            <motion.div 
-              initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
-              className="glass-panel rounded-3xl p-6 w-full max-w-sm shadow-2xl"
+              >
+                {pos}
+              </button>
+            ))}
+            <select
+              aria-label="Another position"
+              value={otherPositions.some((p) => p.code === secondaryPosition) ? secondaryPosition : ""}
+              onChange={(e) => setSecondary(e.target.value)}
+              className={cn(
+                "h-10 rounded-full border-0 px-4 text-[14px] font-semibold outline-none [color-scheme:dark]",
+                otherPositions.some((p) => p.code === secondaryPosition) ? "bg-ink text-ground" : "bg-white/[0.06] text-ink-2",
+              )}
             >
-              <div className="w-12 h-12 rounded-full glass-panel flex items-center justify-center mb-4">
-                <AlertTriangle className="text-yellow-500" />
-              </div>
-              <h3 className="text-lg font-display uppercase tracking-wider text-white">Are you sure?</h3>
-              <p className="text-sm text-white/50 mt-2 mb-6">Position helps other players discover you and is crucial for your STRYK card rating calculations.</p>
-              <div className="flex gap-3">
-                <button onClick={() => setShowSkipModal(false)} className="flex-1 py-3 rounded-xl glass-panel0 text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer">Cancel</button>
-                <button onClick={handleSkip} className="flex-1 py-3 rounded-xl glass-panel text-white hover:bg-white/90 text-xs font-bold uppercase tracking-wider transition cursor-pointer">Skip for now</button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </main>
+              <option value="">Other…</option>
+              {otherPositions.map((p) => (
+                <option key={p.code} value={p.code}>{p.code} · {p.name}</option>
+              ))}
+            </select>
+            {secondaryPosition && (
+              <button type="button" onClick={() => setSecondary("")} className="h-10 px-2 text-[14px] font-semibold text-ink-3">Clear</button>
+            )}
+          </div>
+        </section>
+
+        <section className="s-rise" style={{ "--i": 3 } as React.CSSProperties}>
+          <p className={labelClass}>Stronger foot</p>
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-white/[0.06] p-1" role="radiogroup" aria-label="Stronger foot">
+            {(["Left", "Right"] as const).map((foot) => (
+              <button
+                key={foot}
+                type="button"
+                role="radio"
+                aria-checked={strongFoot === foot}
+                onClick={() => setFoot(foot)}
+                className={cn(
+                  "s-press flex h-11 items-center justify-center gap-2 rounded-full text-[14px] font-semibold",
+                  strongFoot === foot ? "bg-ink text-ground" : "text-ink-2",
+                )}
+              >
+                <Footprints size={16} style={foot === "Right" ? { transform: "scaleX(-1)" } : undefined} /> {foot}
+              </button>
+            ))}
+          </div>
+        </section>
+      </form>
+    </OnboardingShell>
   );
 }

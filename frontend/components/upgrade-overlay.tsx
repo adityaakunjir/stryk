@@ -1,110 +1,63 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Trophy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-export function UpgradeOverlay({ 
-  level, 
-  needsUpgrade, 
-  onClose 
-}: { 
-  level: number; 
-  needsUpgrade: boolean; 
-  onClose: () => void 
-}) {
+const TIERS = [
+  { min: 16, name: "Gold", color: "#C9A45C" },
+  { min: 6, name: "Silver", color: "#C0C4CC" },
+  { min: 1, name: "Bronze", color: "#B87333" },
+];
+
+/** One-time celebration when a player's card frame moves up a tier. */
+export function UpgradeOverlay({ level, needsUpgrade, onClose }: { level: number; needsUpgrade: boolean; onClose?: () => void }) {
   const [show, setShow] = useState(needsUpgrade);
 
   useEffect(() => {
     if (needsUpgrade) {
-      // Clear flag in background
       fetch("/api/profile/clear-upgrade", { method: "POST" }).catch(console.error);
     }
   }, [needsUpgrade]);
 
   if (!show) return null;
 
-  let tierName = "Bronze";
-  let tierColor = "#cd7f32"; // Bronze
-  if (level >= 16) {
-    tierName = "Gold";
-    tierColor = "#FFD700"; // Gold
-  } else if (level >= 6) {
-    tierName = "Silver";
-    tierColor = "#C0C0C0"; // Silver
-  }
+  const tier = TIERS.find((t) => level >= t.min) ?? TIERS[TIERS.length - 1];
+  const close = () => {
+    setShow(false);
+    onClose?.();
+  };
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 "
-        onClick={() => { setShow(false); onClose(); }}
-      >
-        <motion.div
-          initial={{ scale: 0.5, y: 50, rotateX: 45 }}
-          animate={{ scale: 1, y: 0, rotateX: 0 }}
-          transition={{ type: "spring", bounce: 0.5, duration: 1 }}
-          className="relative flex flex-col items-center text-center px-6"
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="upgrade-title"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-ground/95 px-6"
+      onClick={close}
+    >
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: `radial-gradient(50% 40% at 50% 45%, ${tier.color}33, transparent 70%)` }}
+        aria-hidden="true"
+      />
+      <div className="s-reveal relative flex max-w-xs flex-col items-center text-center" onClick={(e) => e.stopPropagation()}>
+        <span
+          className="grid size-24 place-items-center rounded-full border-2"
+          style={{ borderColor: tier.color, background: `${tier.color}1f` }}
         >
-          {/* Confetti / Glow */}
-          <div 
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full blur-[100px] opacity-50 pointer-events-none"
-            style={{ backgroundColor: tierColor }}
-          />
-
-          <motion.div
-            initial={{ rotate: -180, scale: 0 }}
-            animate={{ rotate: 0, scale: 1 }}
-            transition={{ delay: 0.2, type: "spring" }}
-            className="w-24 h-24 rounded-full flex items-center justify-center mb-6 relative z-10"
-            style={{ 
-              background: `linear-gradient(135deg, ${tierColor}40, transparent)`,
-              border: `2px solid ${tierColor}`
-            }}
-          >
-            <Trophy size={48} color={tierColor} />
-            <motion.div 
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 10, ease: "linear" }}
-              className="absolute inset-0 border border-dashed rounded-full opacity-30"
-              style={{ borderColor: tierColor }}
-            />
-          </motion.div>
-
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-4xl font-display uppercase italic text-white mb-2 relative z-10"
-            style={{ textShadow: `0 0 20px ${tierColor}` }}
-          >
-            Tier Upgraded!
-          </motion.h2>
-
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="text-white/70 text-sm max-w-xs mb-8 relative z-10 uppercase tracking-widest"
-          >
-            You have reached Level {level}. Your card frame has been upgraded to <strong style={{ color: tierColor }}>{tierName}</strong>.
-          </motion.p>
-
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8 }}
-            className="px-8 h-12 rounded-2xl text-white font-bold tracking-[0.2em] uppercase text-xs hover:scale-105 transition-transform"
-            style={{ backgroundColor: tierColor }}
-            onClick={() => { setShow(false); onClose(); }}
-          >
-            Claim New Card
-          </motion.button>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+          <Trophy size={44} color={tier.color} />
+        </span>
+        <h2 id="upgrade-title" className="mt-6 text-[26px] font-semibold tracking-tight text-ink">
+          Your card moved up
+        </h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          You reached level {level}, so your card now has a <span style={{ color: tier.color }} className="font-semibold">{tier.name}</span> frame.
+        </p>
+        <Button size="lg" className="mt-8 w-full" onClick={close}>
+          See my card
+        </Button>
+      </div>
+    </div>
   );
 }

@@ -17,7 +17,6 @@ async function proxyRequest(req: NextRequest, path: string[]) {
     const searchParams = req.nextUrl.searchParams.toString();
     const url = `${API_BASE_URL}/matches/${subpath}${searchParams ? `?${searchParams}` : ""}`;
 
-    console.log(`[PROXY] ${req.method} ${url}`);
 
     const headers = new Headers();
     headers.set("Authorization", `Bearer ${token}`);
@@ -40,7 +39,6 @@ async function proxyRequest(req: NextRequest, path: string[]) {
     });
 
     const data = await response.text();
-    console.log(`[PROXY] Response ${response.status}: ${data.substring(0, 200)}`);
 
     // --- PUSHER INTERCEPTION LOGIC ---
     if (response.ok && req.method === "POST") {

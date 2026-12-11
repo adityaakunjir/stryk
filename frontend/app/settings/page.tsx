@@ -40,7 +40,7 @@ export default function SettingsPage() {
       resetPlayerData();
       await signOut({ redirectUrl: "/" });
     } catch {
-      toast.error("Failed to sign out. Please try again.");
+      toast.error("Couldn't sign you out. Try again.");
       setIsSigningOut(false);
     }
   };

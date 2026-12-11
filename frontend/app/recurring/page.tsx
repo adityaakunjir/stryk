@@ -2,13 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { featureUI } from "@/lib/feature-ui";
+import { CalendarClock, ChevronRight, Loader2, Repeat } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { BackHeader, EmptyState, Screen, SectionHeader, Surface, Tag, fieldClass, labelClass } from "@/components/ui/surface";
+import { useBack } from "@/lib/use-back";
+import { cn } from "@/lib/utils";
 
 type Occurrence = { id: string; week: number; date: string; status: string; players: number; maxPlayers: number; joined: boolean };
 type Schedule = { id: string; title: string; location: string; timezone: string; active: boolean; isHost: boolean; occurrences: Occurrence[] };
 
+const FORMATS = ["3v3", "5v5", "6v6", "7v7", "11v11"];
+
 export default function RecurringGamesPage() {
+  const back = useBack("/matches");
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -51,6 +59,8 @@ export default function RecurringGamesPage() {
       setSchedules(current => [data, ...current.filter(s => s.id !== data.id)]);
       setRequestKey(crypto.randomUUID());
       form.reset();
+      setFormOpen(false);
+      toast.success("Weekly games created");
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t create schedule."); }
     finally { setBusy(false); }
   }
@@ -63,42 +73,156 @@ export default function RecurringGamesPage() {
       if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Couldn’t stop schedule.");
       setSchedules(current => current.map(s => s.id === id ? data : s));
       setStopping(null);
+      toast.success("Future games cancelled");
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t stop schedule."); }
     finally { setBusy(false); }
   }
 
-  const inputClass = featureUI.input;
-  return <main className={featureUI.screen}>
-    <div className="mx-auto max-w-md px-6 pt-8 pb-14 space-y-6">
-      <Link href="/matches" aria-label="Back to matches" className={featureUI.back}><ArrowLeft size={18} /></Link>
-      <header><p className={`${featureUI.label} mb-2`}>Your squad ritual</p><h1 className={featureUI.heading}>Weekly games</h1><p className="mt-3 text-sm text-white/65">Same squad ritual. A separate roster every week.</p></header>
-      {error && <div role="alert" className="rounded-xl border border-red-400/40 p-4 text-sm">{error}<button onClick={load} className="block min-h-11 text-[#C3DF1B]">Retry loading</button></div>}
-      <section aria-labelledby="my-schedules"><h2 id="my-schedules" className={`${featureUI.label} mb-3`}>Your schedules</h2>
-        {loading ? <p role="status">Loading weekly games…</p> : schedules.length === 0 ? <p className="text-sm text-white/65">No weekly games yet. Create your first schedule below.</p> : schedules.map(schedule => <article key={schedule.id} className={`${featureUI.panel} mb-4 p-5`}>
-          <h3 className={featureUI.sectionHeading}>{schedule.title}</h3><p className="mt-1 break-words text-xs text-white/65">{schedule.location} · {schedule.timezone}</p>
-          {!schedule.active && <p className="mt-2 text-amber-300 text-sm">Schedule stopped</p>}
-          <ul className="mt-3 space-y-2">{schedule.occurrences.map(game => <li key={game.id}><Link href={`/matches/${game.id}`} className="flex min-h-16 justify-between gap-3 rounded-xl bg-white/5 p-3">
-            <span><span className="block text-sm font-semibold">Week {game.week} · {new Date(game.date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: schedule.timezone })}</span>
-              <span className="text-xs text-white/65">{new Date(game.date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone: schedule.timezone })} · {game.players}/{game.maxPlayers} players</span></span>
-            <span className="self-center text-xs text-[#C3DF1B]">{game.status === "cancelled" ? "Cancelled" : game.joined ? "Joined →" : "View →"}</span>
-          </Link></li>)}</ul>
-          <p className="mt-3 text-xs text-white/60">Open a game to invite friends or manage attendance for that week.</p>
-          {schedule.isHost && schedule.active && (stopping === schedule.id ? <div className="mt-3 rounded-xl border border-amber-300/30 p-3"><p className="text-sm">Cancel all future, unstarted games? Past games and results stay saved.</p><button disabled={busy} onClick={() => stop(schedule.id)} className="min-h-12 text-amber-300 mr-5">Confirm stop</button><button disabled={busy} onClick={() => setStopping(null)} className="min-h-12">Keep schedule</button></div> : <button onClick={() => setStopping(schedule.id)} className="mt-2 min-h-11 text-sm text-amber-300">Stop future games</button>)}
-        </article>)}
-      </section>
-      <section className={`${featureUI.panel} p-5`}><h2 className={featureUI.sectionHeading}>Create a weekly schedule</h2>
-        <p className="mt-2 text-sm text-white/65">Creates 2–12 public games. You join as host; friends choose each week separately.</p>
-        <form onSubmit={create} className="mt-5 space-y-5 [&_label]:text-[10px] [&_label]:font-bold [&_label]:uppercase [&_label]:tracking-[0.15em] [&_label]:text-[#A28B52]">
-          <label className="block text-sm">Game name<input name="title" required maxLength={100} className={inputClass} placeholder="Sunday squad" /></label>
-          <label className="block text-sm">Location<input name="location" required maxLength={200} className={inputClass} placeholder="Venue address" /></label>
-          <label className="block text-sm">Turf name (optional)<input name="turf" maxLength={100} className={inputClass} /></label>
-          <label className="block text-sm">First kickoff<input name="firstLocal" type="datetime-local" required className={inputClass} /></label>
-          <label className="block text-sm">Timezone<input value={timezone} onChange={e => setTimezone(e.target.value)} required className={inputClass} /><span className="mt-1 block text-xs text-white/60">Every week at this local time. Example: Asia/Kolkata.</span></label>
-          <div className="grid grid-cols-2 gap-3"><label className="block text-sm">Format<select name="format" defaultValue="5v5" className={inputClass}>{["3v3", "5v5", "6v6", "7v7", "11v11"].map(format => <option key={format}>{format}</option>)}</select></label>
-          <label className="block text-sm">Weeks<select name="weeks" defaultValue="4" className={inputClass}>{Array.from({ length: 11 }, (_, i) => i + 2).map(n => <option key={n}>{n}</option>)}</select></label></div>
-          <button disabled={busy || !requestKey} className={featureUI.primary}>{busy ? "Saving…" : "Create weekly games"}</button>
-        </form>
-      </section>
-    </div>
-  </main>;
+  const [formOpen, setFormOpen] = useState(false);
+
+  useEffect(() => {
+    if (!loading && schedules.length === 0 && !error) setFormOpen(true);
+  }, [loading, schedules.length, error]);
+
+  const inputClass = cn(fieldClass, "mt-1.5");
+
+  return (
+    <Screen>
+      <BackHeader title="Weekly games" subtitle="Same time, same place, a fresh roster each week" onBack={back} />
+
+      <div className="space-y-6 px-4 pt-1">
+        {error && (
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-live/10 p-4 text-[14px] text-live">
+            <span>{error}</span>
+            <button onClick={load} className="min-h-11 shrink-0 font-semibold text-ink">Try again</button>
+          </div>
+        )}
+
+        <section aria-labelledby="my-schedules">
+          <h2 id="my-schedules" className="sr-only">Your schedules</h2>
+          {loading ? (
+            <div className="grid place-items-center py-16 text-ink-3" role="status">
+              <Loader2 className="animate-spin" size={26} aria-label="Loading weekly games" />
+            </div>
+          ) : schedules.length === 0 ? (
+            !error && (
+              <EmptyState
+                icon={<Repeat size={24} />}
+                title="No weekly games yet"
+                body="Set one up below and STRYK makes a new game for every week, with its own roster."
+              />
+            )
+          ) : (
+            <ul className="space-y-4">
+              {schedules.map((schedule, i) => (
+                <li key={schedule.id} className="s-rise" style={{ "--i": Math.min(i, 6) } as React.CSSProperties}>
+                  <Surface className="p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[17px] font-semibold">{schedule.title}</h3>
+                        <p className="mt-0.5 break-words text-[13px] text-ink-3">{schedule.location}</p>
+                      </div>
+                      {schedule.active ? (schedule.isHost ? <Tag tone="volt">Host</Tag> : null) : <Tag tone="live">Stopped</Tag>}
+                    </div>
+
+                    <ul className="mt-4 space-y-2">
+                      {schedule.occurrences.map((game) => {
+                        const cancelled = game.status === "cancelled";
+                        return (
+                          <li key={game.id}>
+                            <Link
+                              href={`/matches/${game.id}`}
+                              className={cn("s-press flex min-h-16 items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5 hover:bg-white/[0.07]", cancelled && "opacity-60")}
+                            >
+                              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-center leading-none">
+                                <span className="font-display text-[18px] tabular-nums">{game.week}</span>
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[15px] font-semibold">
+                                  {new Date(game.date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: schedule.timezone })}
+                                  {" · "}
+                                  {new Date(game.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: schedule.timezone })}
+                                </span>
+                                <span className="block text-[13px] tabular-nums text-ink-3">
+                                  {cancelled ? "Cancelled" : `${game.players}/${game.maxPlayers} players`}
+                                </span>
+                              </span>
+                              {game.joined && !cancelled ? <Tag tone="volt">You’re in</Tag> : null}
+                              <ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden="true" />
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+
+                    {schedule.isHost && schedule.active && (
+                      stopping === schedule.id ? (
+                        <div className="mt-4 rounded-2xl border border-line-strong p-4">
+                          <p className="text-[14px] text-ink-2">Cancel every future game in this schedule? Games already played and their results stay saved.</p>
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            <Button variant="outline" disabled={busy} onClick={() => setStopping(null)}>Keep it</Button>
+                            <button
+                              disabled={busy}
+                              onClick={() => stop(schedule.id)}
+                              className="s-press h-11 rounded-full bg-live text-[15px] font-semibold text-ground disabled:opacity-50"
+                            >
+                              {busy ? "Stopping…" : "Stop games"}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button onClick={() => setStopping(schedule.id)} className="mt-3 min-h-11 text-[14px] font-medium text-ink-3 hover:text-live">
+                          Stop future games
+                        </button>
+                      )
+                    )}
+                  </Surface>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <SectionHeader
+            title="New weekly game"
+            action={schedules.length > 0 ? (
+              <button onClick={() => setFormOpen((v) => !v)} className="min-h-11 text-[14px] font-semibold text-volt" aria-expanded={formOpen}>
+                {formOpen ? "Hide" : "Set one up"}
+              </button>
+            ) : undefined}
+          />
+          {formOpen && (
+            <Surface className="s-rise p-5">
+              <p className="flex items-start gap-2 text-[14px] text-ink-2">
+                <CalendarClock size={18} className="mt-0.5 shrink-0 text-ink-3" />
+                Makes 2 to 12 public games, one a week at the same local time. You join each one as host.
+              </p>
+              <form onSubmit={create} className="mt-5 space-y-4">
+                <label className={cn(labelClass, "block")}>Game name<input name="title" required maxLength={100} className={inputClass} placeholder="Sunday squad" /></label>
+                <label className={cn(labelClass, "block")}>Location<input name="location" required maxLength={200} className={inputClass} placeholder="Turf or ground address" /></label>
+                <label className={cn(labelClass, "block")}>Turf name <span className="font-normal text-ink-3">(optional)</span><input name="turf" maxLength={100} className={inputClass} /></label>
+                <label className={cn(labelClass, "block")}>First kickoff<input name="firstLocal" type="datetime-local" required className={inputClass} /></label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className={cn(labelClass, "block")}>Format
+                    <select name="format" defaultValue="5v5" className={inputClass}>{FORMATS.map((format) => <option key={format}>{format}</option>)}</select>
+                  </label>
+                  <label className={cn(labelClass, "block")}>Weeks
+                    <select name="weeks" defaultValue="4" className={inputClass}>{Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n}>{n}</option>)}</select>
+                  </label>
+                </div>
+                <label className={cn(labelClass, "block")}>Time zone
+                  <input value={timezone} onChange={(e) => setTimezone(e.target.value)} required className={inputClass} />
+                  <span className="mt-1 block text-[12px] font-normal text-ink-3">Filled in from your phone. Every game uses this local time.</span>
+                </label>
+                <Button type="submit" size="lg" disabled={busy || !requestKey} className="w-full">
+                  {busy ? <><Loader2 className="animate-spin" /> Saving</> : "Create weekly games"}
+                </Button>
+              </form>
+            </Surface>
+          )}
+        </section>
+      </div>
+    </Screen>
+  );
 }

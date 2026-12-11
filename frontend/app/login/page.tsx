@@ -14,8 +14,8 @@ export default function LoginPage() {
   }, [router]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#151515] text-white flex items-center justify-center">
-      <Loader2 className="size-8 text-[#C6FF00] animate-spin" />
+    <main className="relative min-h-screen overflow-hidden bg-ground text-ink flex items-center justify-center">
+      <Loader2 className="size-8 text-volt animate-spin" />
     </main>
   );
 }

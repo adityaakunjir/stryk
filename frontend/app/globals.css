@@ -358,3 +358,15 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
   .s-rise, .s-foil { animation: none; }
   .s-press:active { transform: none; }
 }
+
+/* Sign-up card reveal: the card rises and settles once. */
+@keyframes s-reveal {
+  from { opacity: 0; transform: translateY(24px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.s-reveal {
+  animation: s-reveal 700ms var(--s-ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-reveal { animation: none; }
+}

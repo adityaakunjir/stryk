@@ -35,12 +35,10 @@ export function RealtimeProvider() {
     const channel = pusherClientInstance.subscribe(channelName);
 
     channel.bind("match-invite", (data: any) => {
-      console.log("Received match invite:", data);
-      
-      toast(`You were invited to a match!`, {
-        description: `${data.senderName} invited you to play in '${data.matchTitle}'.`,
+      toast(`${data.senderName} invited you to a game`, {
+        description: data.matchTitle,
         action: {
-          label: "Join Match",
+          label: "Open",
           onClick: () => {
             router.push(`/matches/${data.matchId}`);
           },
@@ -50,10 +48,7 @@ export function RealtimeProvider() {
     });
 
     channel.bind("friend-request", (data: any) => {
-      console.log("Received friend request:", data);
-      
-      toast(`New Friend Request!`, {
-        description: `${data.senderName} wants to be your friend.`,
+      toast(`${data.senderName} sent you a friend request`, {
         action: {
           label: "View",
           onClick: () => {

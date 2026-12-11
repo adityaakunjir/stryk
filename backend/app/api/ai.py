@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 import os
 
+from app.core.auth import get_current_user
 from app.core.config import settings
 
 # Depending on which SDK they actually meant, since they requested `import google.generativeai as genai`
@@ -15,7 +16,8 @@ try:
 except ImportError:
     genai = None
 
-router = APIRouter(tags=["ai"])
+# Signed-in players only: each call spends Gemini quota.
+router = APIRouter(tags=["ai"], dependencies=[Depends(get_current_user)])
 
 # ─── Pydantic Models ────────────────────────────────────────────────
 

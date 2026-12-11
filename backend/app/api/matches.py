@@ -359,24 +359,6 @@ async def get_all_matches(
     return [_serialize_match(m) for m in matches]
 
 
-@router.get("/debug-players")
-async def debug_players(session: AsyncSession = Depends(get_session)):
-    user = (await session.execute(select(User))).scalars().first()
-    if not user:
-        return {"error": "no user"}
-    matches = (await session.execute(select(Match).where(Match.hostId == user.id))).scalars().all()
-    res = []
-    for m in matches:
-        players = (await session.execute(select(MatchPlayer).where(MatchPlayer.matchId == m.id))).scalars().all()
-        p = (await session.execute(select(MatchPlayer).where(MatchPlayer.matchId == m.id, MatchPlayer.userId == user.id))).scalars().first()
-        res.append({
-            "matchId": m.id,
-            "shortId": m.shortId,
-            "players": [pl.userId for pl in players],
-            "found_with_where": p.userId if p else None
-        })
-    return {"user": user.id, "matches": res}
-
 @router.delete("/{match_id}")
 async def delete_match(
     match_id: str,
@@ -1310,9 +1292,12 @@ async def submit_stats(
         max_team_goals = match.teamAScore
     elif match_player.team == "B" and match.teamBScore is not None:
         max_team_goals = match.teamBScore
-    elif (match.teamAScore is not None or match.teamBScore is not None) and payload.goals > 0:
-        # If match has scores but player has no team, they cannot claim goals
-        raise HTTPException(status_code=400, detail="You must be assigned to a team to claim goals for a match with scores.")
+    elif payload.goals > 0 and (match.teamAScore is not None or match.teamBScore is not None):
+        # Pickup games often end with a score but no teams picked. Don't block the player;
+        # cap their goals at the higher team score and let peer verification do the rest.
+        top_score = max(match.teamAScore or 0, match.teamBScore or 0)
+        if payload.goals > top_score:
+            raise HTTPException(status_code=400, detail=f"The final score was {match.teamAScore or 0}-{match.teamBScore or 0}, so you can claim at most {top_score} goals.")
 
     if max_team_goals is not None:
         # Get all goals already claimed by teammates

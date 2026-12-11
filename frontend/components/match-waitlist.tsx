@@ -57,26 +57,28 @@ export function MatchWaitlist({ matchId, privateGame, revision, onRosterChange }
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t update standby."); }
     finally { setBusy(false); }
   }
-  return <section aria-label="Waitlist and substitutes" className={`${featureUI.panel} p-5 mb-4 shrink-0`}>
-    <p className={featureUI.label}>Next player up</p>
-    <h2 className={`${featureUI.sectionHeading} mt-1`}>Standby & substitutes</h2>
-    {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}<button onClick={() => { void load(); }} className="block min-h-11 text-[#D4F829]">Refresh standby</button></p>}
-    {notice && <p role="status" className="mt-3 text-sm text-[#D4F829]">{notice}</p>}
-    {!queue ? <p className="mt-3 text-sm text-white/65">Loading standby…</p> : <>
-      <p className="mt-3 text-sm text-white/70">{queue.count} waiting · First come, first served</p>
-      {queue.joined ? <p className="mt-2 text-sm text-white/65">You’re in the active roster. If someone leaves before kickoff, the next standby player automatically fills the spot.</p>
+  return <section aria-label="Standby list" className={`${featureUI.panel} mb-4 shrink-0 p-5`}>
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 className={featureUI.sectionHeading}>Standby</h2>
+      {queue && <span className="text-[13px] tabular-nums text-ink-3">{queue.count} waiting</span>}
+    </div>
+    <p className="mt-0.5 text-[13px] text-ink-3">First come, first in when a spot opens.</p>
+    {error && <div role="alert" className="mt-3 rounded-2xl bg-live/10 p-3 text-[14px] text-live">{error}<button onClick={() => { void load(); }} className="mt-1 block min-h-11 font-semibold text-ink">Try again</button></div>}
+    {notice && <p role="status" className="mt-3 rounded-2xl bg-volt/10 p-3 text-[14px] text-ink">{notice}</p>}
+    {!queue ? <p className="mt-3 text-[14px] text-ink-3">Loading standby…</p> : <>
+      {queue.joined ? <p className="mt-3 text-[14px] text-ink-2">You’re in the game. If someone drops out before kickoff, the first standby player takes their spot.</p>
         : queue.position ? <>
-          <p className="mt-2 text-sm text-[#EFE8D6]">Your queue position: #{queue.position}</p>
-          <p className="mt-2 text-sm text-white/65">{queue.active ? "You’ll automatically join if a place opens before kickoff. Stay ready, or leave standby if you can’t play." : "Standby is closed. You were not added to the roster; no automatic replacements happen after kickoff."}</p>
-          <button disabled={busy} onClick={() => { void change(false); }} className="mt-3 min-h-12 w-full rounded-full border border-[#A28B52]/40 font-display text-xl uppercase text-[#EFE8D6] disabled:opacity-50">Leave standby</button>
-        </> : !queue.active ? <p className="mt-2 text-sm text-white/65">Standby closes at kickoff, when the host starts the game, or when it’s cancelled.</p>
-          : !queue.full ? <p className="mt-2 text-sm text-white/65">There’s a spot available—use Join Match to enter the roster.</p> : <>
-            <p className="mt-2 text-sm text-white/65">Full game? Be its next substitute. Standby players don’t count toward the roster or match stats.</p>
-            {privateGame && <label className={`${featureUI.label} block mt-4`}>Game password (not needed if invited)<input type="password" autoComplete="off" value={password} onChange={e => setPassword(e.target.value)} className={featureUI.input} /></label>}
-            <label className="mt-3 flex min-h-12 items-center gap-3 text-sm text-white/80"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="size-5 shrink-0 accent-[#D4F829]" />I’m available and agree to automatically join if a spot opens before kickoff.</label>
+          <p className="mt-3 text-[15px] font-semibold">You’re number {queue.position} in line</p>
+          <p className="mt-1 text-[14px] text-ink-2">{queue.active ? "You’ll join automatically if a spot opens before kickoff. Leave standby if you can’t play." : "Standby has closed, so you weren’t added to this game."}</p>
+          <button disabled={busy} onClick={() => { void change(false); }} className={`${featureUI.secondary} mt-4`}>Leave standby</button>
+        </> : !queue.active ? <p className="mt-3 text-[14px] text-ink-2">Standby closes at kickoff, when the host starts the game, or if it’s cancelled.</p>
+          : !queue.full ? <p className="mt-3 text-[14px] text-ink-2">There’s still a spot open, so you can join the game directly.</p> : <>
+            <p className="mt-3 text-[14px] text-ink-2">The game is full. Join standby to take the next spot that opens. Standby players don’t count toward the roster or stats.</p>
+            {privateGame && <label className={`${featureUI.label} mt-4 block`}>Game password <span className="font-normal text-ink-3">(skip if you were invited)</span><input type="password" autoComplete="off" value={password} onChange={e => setPassword(e.target.value)} className={featureUI.input} /></label>}
+            <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 text-[14px] text-ink-2"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="size-5 shrink-0 accent-[#D4F829]" />I’m free and happy to join automatically if a spot opens before kickoff.</label>
             <button disabled={busy || !consent} onClick={() => { void change(true); }} className={`${featureUI.primary} mt-3`}>{busy ? "Saving…" : "Join standby"}</button>
           </>}
-      {queue.standbys.length > 0 && <ol aria-label="Host standby list" className="mt-4 space-y-2 text-sm text-[#EFE8D6]">{queue.standbys.map((person, index) => <li key={`${person.username}-${index}`} className="rounded-xl bg-white/5 p-3">#{index + 1} · @{person.username}{person.position ? ` · ${person.position}` : ""}</li>)}</ol>}
+      {queue.standbys.length > 0 && <ol aria-label="Standby players" className="mt-4 space-y-2">{queue.standbys.map((person, index) => <li key={`${person.username}-${index}`} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5 text-[14px]"><span className="grid size-7 place-items-center rounded-full bg-white/[0.08] text-[12px] font-semibold tabular-nums text-ink-2">{index + 1}</span><span className="min-w-0 flex-1 truncate">@{person.username}</span>{person.position && <span className="text-[13px] text-ink-3">{person.position}</span>}</li>)}</ol>}
     </>}
   </section>;
 }

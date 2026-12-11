@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { featureUI } from "@/lib/feature-ui";
+import { Button } from "@/components/ui/button";
+import { SectionHeader, Surface } from "@/components/ui/surface";
 
 type Reminder = { id: string; matchId: string; message: string; read: boolean };
 type Inbox = { enabled: boolean; pushAvailable: boolean; publicKey: string; items: Reminder[] };
@@ -83,22 +84,40 @@ export function MatchReminders() {
     } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t send the test notification."); }
     finally { setBusy(false); }
   }
-  return <section aria-label="Match reminders" className={`${featureUI.panel} p-5 mb-6 text-[#EFE8D6]`}>
-    <p className={`${featureUI.label} mb-1`}>Stay match ready</p>
-    <h2 className={featureUI.sectionHeading}>Match reminders</h2>
-    <p className="mt-2 text-sm text-white/65">Kickoff within 24 hours and 1 hour, game changes/cancellations, and stat deadlines. Only for games you host or join.</p>
-    {error && <div role="alert" className="mt-3 text-sm text-red-300">{error}<button onClick={load} className="block min-h-11 text-[#C3DF1B]">Retry</button></div>}
-    {message && <p role="status" className="mt-3 text-sm text-[#C3DF1B]">{message}</p>}
-    {!inbox ? <p className="mt-3 text-sm">Loading reminders…</p> : <>
-      <button role="switch" aria-checked={inbox.enabled} disabled={busy} onClick={toggle} className="mt-3 flex min-h-12 w-full items-center justify-between rounded-xl border border-white/20 px-3 text-sm disabled:opacity-50"><span>Match reminders</span><span className="text-[#C3DF1B]">{inbox.enabled ? "On" : "Off"}</span></button>
-      {inbox.enabled && <><button disabled={busy} onClick={phoneNotifications} className={`${featureUI.primary} mt-3`}>{busy ? "Saving…" : subscribed ? "Disable phone notifications" : "Enable phone notifications"}</button>
-        <button disabled={busy} onClick={testNotification} className="mt-3 min-h-12 w-full rounded-full border border-[#A28B52]/40 px-4 font-display text-xl uppercase text-[#EFE8D6] disabled:opacity-50">Send test notification</button>
-        <p className="mt-2 text-xs text-white/60">Phone alerts need your permission. On iPhone, open the installed Home Screen app. <Link href="/install" className="text-[#C3DF1B]">Installation guide →</Link></p>
-        {!inbox.pushAvailable && <p className="mt-2 text-xs text-amber-300">Phone push setup is pending. In-app reminders are available.</p>}</>}
-      <div className="mt-4 space-y-3">{inbox.items.length === 0 ? <p className="text-sm text-white/60">No match reminders yet.</p> : inbox.items.map(item => <article key={item.id} className={`rounded-xl border p-3 ${item.read ? "border-white/10" : "border-[#C3DF1B]/30"}`}>
-        <p className="text-sm">{item.message}</p><Link onClick={() => { void read(item.id); }} href={`/matches/${item.matchId}`} className="inline-flex min-h-11 items-center text-sm text-[#C3DF1B]">Open game →</Link>
-        {!item.read && <button onClick={() => { void read(item.id); }} className="min-h-11 ml-4 text-xs text-white/60">Mark read</button>}
-      </article>)}</div>
-    </>}
+  return <section aria-label="Match reminders">
+    <SectionHeader title="Match reminders" />
+    <Surface className="p-4">
+      <p className="text-[14px] leading-relaxed text-ink-3">A heads-up a day and an hour before kickoff, when a game changes or is called off, and when stats are due. Only for games you host or join.</p>
+      {error && <div role="alert" className="mt-3 rounded-2xl bg-live/10 px-3 py-2 text-[14px] text-live">{error}<button type="button" onClick={load} className="ml-2 min-h-11 font-semibold underline underline-offset-2">Retry</button></div>}
+      {message && <p role="status" className="mt-3 text-[14px] text-volt">{message}</p>}
+      {!inbox ? <p className="mt-3 text-[14px] text-ink-3">Loading reminders…</p> : <>
+        <button type="button" role="switch" aria-checked={inbox.enabled} disabled={busy} onClick={toggle} className="s-press mt-3 flex min-h-12 w-full items-center justify-between rounded-2xl bg-white/[0.04] px-4 text-[15px] font-medium disabled:opacity-50">
+          <span>Match reminders</span>
+          <span className={`relative h-7 w-12 rounded-full transition-colors ${inbox.enabled ? "bg-volt" : "bg-white/15"}`} aria-hidden="true">
+            <span className={`absolute top-1 size-5 rounded-full transition-all ${inbox.enabled ? "left-6 bg-ground" : "left-1 bg-ink-2"}`} />
+          </span>
+        </button>
+        {inbox.enabled && <>
+          <div className="mt-3 grid gap-2">
+            <Button type="button" disabled={busy} onClick={phoneNotifications} variant={subscribed ? "outline" : "default"} className="w-full">{busy ? "Saving…" : subscribed ? "Turn off phone alerts" : "Turn on phone alerts"}</Button>
+            {subscribed && <Button type="button" disabled={busy} onClick={testNotification} variant="outline" className="w-full">Send a test alert</Button>}
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-ink-3">Phone alerts need your permission. On iPhone, open STRYK from your Home Screen. <Link href="/install" className="font-semibold text-volt">How to install</Link></p>
+          {!inbox.pushAvailable && <p className="mt-2 text-[13px] text-gold-soft">Phone alerts aren&apos;t set up yet. In-app reminders still work.</p>}
+        </>}
+      </>}
+    </Surface>
+    {inbox && inbox.items.length > 0 && <ul className="mt-3 space-y-2">{inbox.items.map(item => <li key={item.id}>
+      <Surface className="flex items-start gap-3 p-4">
+        <span className={`mt-1.5 size-2 shrink-0 rounded-full ${item.read ? "bg-white/15" : "bg-volt"}`} aria-label={item.read ? "Read" : "Unread"} />
+        <div className="min-w-0 flex-1">
+          <p className={`text-[15px] leading-snug ${item.read ? "text-ink-2" : "text-ink"}`}>{item.message}</p>
+          <div className="mt-1 flex items-center gap-4">
+            <Link onClick={() => { void read(item.id); }} href={`/matches/${item.matchId}`} className="inline-flex min-h-11 items-center text-[14px] font-semibold text-volt">Open game</Link>
+            {!item.read && <button type="button" onClick={() => { void read(item.id); }} className="min-h-11 text-[14px] text-ink-3">Mark read</button>}
+          </div>
+        </div>
+      </Surface>
+    </li>)}</ul>}
   </section>;
 }

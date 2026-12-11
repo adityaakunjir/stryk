@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Surface, Chip, ScreenTitle, fieldClass, labelClass } from "@/components/ui/surface";
 import { kickoffLabel } from "@/lib/use-football-week";
+import { apiErrorText } from "@/lib/api-error";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -57,6 +58,7 @@ export default function MatchesPage() {
 
   // Join loading states
   const [joiningId, setJoiningId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Match | null>(null);
 
   // Private join state
   const [showPrivateJoinModal, setShowPrivateJoinModal] = useState(false);
@@ -145,16 +147,16 @@ export default function MatchesPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        toast.success("Successfully joined the match!");
+        toast.success("You're in. See you on the pitch");
         setShowPrivateJoinModal(false);
         setPrivateJoinPassword("");
         setPrivateJoinMatchId(null);
         await fetchMatches();
       } else {
-        toast.error(data.message || data.detail || "Failed to join match");
+        toast.error(data.message || data.detail || "Couldn't join the game. Try again.");
       }
     } catch {
-      toast.error("An error occurred. Please try again.");
+      toast.error("Something went wrong. Try again.");
     } finally {
       setJoiningId(null);
     }
@@ -171,20 +173,19 @@ export default function MatchesPage() {
 
       const data = await res.json();
       if (data.success) {
-        toast.success("Successfully left the match!");
+        toast.success("You left the game");
         await fetchMatches();
       } else {
-        toast.error(data.message || "Failed to leave match");
+        toast.error(apiErrorText(data, "Couldn't leave the game. Try again."));
       }
     } catch {
-      toast.error("An error occurred. Please try again.");
+      toast.error("Something went wrong. Try again.");
     } finally {
       setJoiningId(null);
     }
   };
 
   const handleDeleteMatch = async (matchId: string) => {
-    if (!confirm("Are you sure you want to delete this match? This cannot be undone.")) return;
     setJoiningId(matchId); // Reusing this for loading state
     try {
       const res = await fetch(`/api/matches/${matchId}`, {
@@ -193,13 +194,14 @@ export default function MatchesPage() {
 
       const data = await res.json();
       if (data.success) {
-        toast.success("Match deleted successfully!");
+        setDeleteTarget(null);
+        toast.success("Game deleted");
         await fetchMatches();
       } else {
-        toast.error(data.message || "Failed to delete match");
+        toast.error(apiErrorText(data, "Couldn't delete the game. Try again."));
       }
     } catch {
-      toast.error("An error occurred. Please try again.");
+      toast.error("Something went wrong. Try again.");
     } finally {
       setJoiningId(null);
     }
@@ -227,7 +229,7 @@ export default function MatchesPage() {
         setShowJoinModal(false);
         setJoinCode("");
         setJoinPassword("");
-        toast.success("Successfully joined the match!");
+        toast.success("You're in. See you on the pitch");
         // Navigate to match details
         router.push(`/matches/${data.matchId}`);
       } else {
@@ -235,7 +237,7 @@ export default function MatchesPage() {
         setJoinCodeError(errMsg);
       }
     } catch {
-      setJoinCodeError("An error occurred. Please try again.");
+      setJoinCodeError("Something went wrong. Try again.");
     } finally {
       setJoinCodeLoading(false);
     }
@@ -260,7 +262,6 @@ export default function MatchesPage() {
         max_players: formatToPlayers[createFormat] || 22,
         password: createPrivacy === "Private" ? (createPassword || null) : null
       };
-      console.log("[STRYK] Creating match with payload:", payload);
 
       const res = await fetch(`/api/matches`, {
         method: "POST",
@@ -271,7 +272,6 @@ export default function MatchesPage() {
       });
 
       const data = await res.json();
-      console.log("[STRYK] Create match response:", res.status, data);
 
       if (res.ok) {
         setShowCreateModal(false);
@@ -292,7 +292,7 @@ export default function MatchesPage() {
       }
     } catch (err) {
       console.error("[STRYK] Create match exception:", err);
-      setCreateError("An error occurred. Please try again.");
+      setCreateError("Something went wrong. Try again.");
     } finally {
       setCreateLoading(false);
     }
@@ -435,7 +435,7 @@ export default function MatchesPage() {
                           </Button>
                         )}
                         {isHost && (
-                          <Button size="sm" variant="ghost" aria-label="Delete game" className="px-3 text-live hover:bg-live/10" disabled={joiningId !== null} onClick={() => handleDeleteMatch(match.id)}>
+                          <Button size="sm" variant="ghost" aria-label="Delete game" className="px-3 text-live hover:bg-live/10" disabled={joiningId !== null} onClick={() => setDeleteTarget(match)}>
                             <Trash2 />
                           </Button>
                         )}
@@ -546,6 +546,20 @@ export default function MatchesPage() {
             {joiningId ? <><Loader2 className="animate-spin" /> Joining…</> : "Join game"}
           </Button>
         </form>
+      </Sheet>
+      <Sheet open={deleteTarget !== null} onClose={() => setDeleteTarget(null)} title="Delete this game?">
+        <div className="space-y-4 pt-1">
+          <p className="text-[14px] text-ink-2">
+            {deleteTarget?.title ? <><span className="text-ink">{deleteTarget.title}</span> will be removed for everyone who joined. </> : null}
+            This can&apos;t be undone.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline" size="lg" onClick={() => setDeleteTarget(null)} disabled={joiningId !== null}>Keep it</Button>
+            <Button size="lg" className="bg-live text-white hover:bg-live/90" disabled={joiningId !== null} onClick={() => deleteTarget && handleDeleteMatch(deleteTarget.id)}>
+              {joiningId ? <><Loader2 className="animate-spin" /> Deleting…</> : "Delete game"}
+            </Button>
+          </div>
+        </div>
       </Sheet>
     </main>
   );

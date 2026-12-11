@@ -1,11 +1,12 @@
-/** Existing STRYK design tokens for new mobile feature screens. */
+/** Design v2 class presets for feature screens (weekly games, standby). Mirrors components/ui/surface. */
 export const featureUI = {
-  screen: "fixed inset-0 overflow-y-auto overscroll-contain bg-[#151515] text-[#EFE8D6]",
-  panel: "glass-panel rounded-[1.8rem] border border-[#A28B52]/20 bg-gradient-to-b from-[#1A1814] to-[#110F0D] shadow-[0_16px_40px_rgba(162,139,82,0.08)]",
-  heading: "font-display text-[2.8rem] font-black italic uppercase tracking-tight leading-none text-white",
-  sectionHeading: "font-display text-[1.7rem] font-bold uppercase tracking-tight leading-tight text-white",
-  label: "text-[10px] font-bold uppercase tracking-[0.15em] text-[#A28B52]",
-  input: "mt-2 h-14 w-full rounded-[1.25rem] border border-[#A28B52]/20 bg-[#161410] px-4 text-sm font-normal normal-case tracking-normal text-[#EFE8D6] outline-none focus:border-[#D4F829] focus:ring-1 focus:ring-[#D4F829]/30 [color-scheme:dark]",
-  primary: "stryk-feature-primary min-h-14 w-full rounded-full bg-[#D4F829] px-4 font-display text-xl font-bold uppercase tracking-wide text-[#111111] shadow-[0_8px_24px_rgba(212,248,41,0.12)] transition active:scale-[0.98] disabled:opacity-50",
-  back: "inline-flex size-10 items-center justify-center rounded-full glass-panel border border-white/10 text-white",
+  screen: "fixed inset-0 overflow-y-auto overscroll-contain bg-ground text-ink",
+  panel: "rounded-3xl border border-line bg-surface",
+  heading: "text-[26px] font-semibold leading-tight tracking-tight text-ink",
+  sectionHeading: "text-[17px] font-semibold tracking-tight text-ink",
+  label: "text-[13px] font-medium text-ink-2",
+  input: "mt-1.5 h-12 w-full rounded-2xl border border-line bg-raised px-4 text-[16px] font-normal text-ink outline-none placeholder:text-ink-3 transition-colors focus:border-volt/60 focus:ring-2 focus:ring-volt/20 [color-scheme:dark]",
+  primary: "s-press inline-flex h-12 w-full items-center justify-center rounded-full bg-volt px-4 text-[15px] font-semibold text-volt-ink disabled:opacity-50",
+  secondary: "s-press inline-flex h-12 w-full items-center justify-center rounded-full border border-line-strong px-4 text-[15px] font-semibold text-ink hover:bg-white/[0.06] disabled:opacity-50",
+  back: "s-press inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-white/[0.06]",
 };

@@ -49,40 +49,40 @@ export function InstallApp() {
   }
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       {installed ? (
-        <p role="status" className="rounded-2xl border border-[#D4F829]/30 p-5 text-[#D4F829]">
+        <p role="status" className="rounded-3xl border border-volt/30 bg-volt/[0.06] p-5 text-[15px] text-ink">
           You’re already using STRYK as an app.
         </p>
       ) : (
         <>
-          {prompt && <button type="button" onClick={install} disabled={busy}
-            className="w-full rounded-full bg-[#D4F829] px-6 py-4 font-bold text-[#151515] disabled:opacity-50">
-            {busy ? "Opening install prompt…" : "Install STRYK"}
-          </button>}
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <h2 className="mb-3 text-lg font-bold">Android</h2>
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-white/75">
-              <li>Open stryk.games in Chrome.</li>
-              <li>Tap Install STRYK above, or open Chrome’s ⋮ menu.</li>
-              <li>Choose “Install app” or “Add to Home screen” and confirm.</li>
+          {prompt && (
+            <button type="button" onClick={install} disabled={busy}
+              className="s-press h-12 w-full rounded-full bg-volt text-[15px] font-semibold text-volt-ink disabled:opacity-50">
+              {busy ? "Opening…" : "Install STRYK"}
+            </button>
+          )}
+          <div className="rounded-3xl border border-line bg-surface p-5">
+            <h2 className="mb-3 text-[17px] font-semibold">iPhone</h2>
+            <ol className="list-decimal space-y-2 pl-5 text-[15px] text-ink-2">
+              <li>Open stryk.games in Safari.</li>
+              <li>Tap Share, then Add to Home Screen. You may need to scroll.</li>
+              <li>Leave Open as Web App on if you see it, then tap Add.</li>
             </ol>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <h2 className="mb-3 text-lg font-bold">iPhone / iPad</h2>
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-white/75">
-              <li>Open stryk.games in Safari.</li>
-              <li>Tap Share, then “Add to Home Screen” (you may need to scroll).</li>
-              <li>If shown, leave “Open as Web App” enabled, then tap Add.</li>
+          <div className="rounded-3xl border border-line bg-surface p-5">
+            <h2 className="mb-3 text-[17px] font-semibold">Android</h2>
+            <ol className="list-decimal space-y-2 pl-5 text-[15px] text-ink-2">
+              <li>Open stryk.games in Chrome.</li>
+              <li>Tap Install STRYK above, or open Chrome’s ⋮ menu.</li>
+              <li>Choose Install app or Add to Home screen.</li>
             </ol>
           </div>
         </>
       )}
-      {message && <p role="status" className="text-sm text-[#D4F829]">{message}</p>}
-      <p className="text-sm leading-relaxed text-white/60">
-        Launch STRYK from your home screen for an app-style experience.
-        Your existing account and profile stay the same. Sign in if prompted.
-        Matches and profile updates require an internet connection.
+      {message && <p role="status" className="text-[14px] text-ink">{message}</p>}
+      <p className="text-[13px] leading-relaxed text-ink-3">
+        Your account stays the same. Sign in if asked. Games and profile changes need an internet connection.
       </p>
     </section>
   );

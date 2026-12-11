@@ -1,64 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { RotateCcw, TriangleAlert } from "lucide-react";
 
-export default function Error({
-  error,
-  reset}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Optionally log to an error reporting service
     console.error("STRYK Error Boundary:", error);
   }, [error]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05070B] text-white flex items-center justify-center px-6">
-      {/* Ambient glow */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(60% 40% at 50% 40%, rgba(239,68,68,0.12) 0%, transparent 60%), #05070B"}}
-      />
-
-      <div className="relative z-10 flex flex-col items-center text-center max-w-xs">
-        <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-6">
-          <AlertTriangle size={32} className="text-red-400" />
-        </div>
-
-        <h1 className="font-display text-2xl uppercase tracking-wider">
-          Something Went Wrong
-        </h1>
-
-        <p className="mt-3 text-sm text-white/50 leading-relaxed">
-          An unexpected error occurred. This has been noted and we&apos;re on it.
-        </p>
-
-        {error?.digest && (
-          <p className="mt-2 text-[10px] text-white/25 uppercase tracking-widest font-mono">
-            Error ID: {error.digest}
-          </p>
-        )}
-
-        <button
-          onClick={reset}
-          className="mt-8 h-12 px-8 rounded-2xl bg-[#C6FF00] text-black font-display tracking-[0.2em] flex items-center justify-center gap-2 cursor-pointer hover:bg-[#b0e600] transition duration-200"
-          style={{
-            boxShadow: "0 20px 40px -10px rgba(198,255,0,0.4)"}}
-        >
-          <RotateCcw size={14} strokeWidth={3} />
-          TRY AGAIN
+    <main className="fixed inset-0 flex items-center justify-center bg-ground px-6 text-ink">
+      <div className="s-rise flex w-full max-w-xs flex-col items-center text-center">
+        <span className="grid size-16 place-items-center rounded-full bg-live/10 text-live">
+          <TriangleAlert size={28} />
+        </span>
+        <h1 className="mt-5 text-[24px] font-semibold tracking-tight">Something went wrong</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Your card and games are safe. Try again, and if it keeps happening, head back home.</p>
+        {error?.digest ? <p className="mt-2 font-mono text-[11px] text-ink-3">Error {error.digest}</p> : null}
+        <button onClick={reset} className="s-press mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-volt text-[15px] font-semibold text-volt-ink">
+          <RotateCcw size={18} /> Try again
         </button>
-
-        <a
-          href="/home"
-          className="mt-4 text-xs text-white/40 uppercase tracking-widest hover:text-white/70 transition"
-        >
-          Back to Home
-        </a>
+        <Link href="/home" className="mt-2 flex min-h-11 items-center text-[14px] font-medium text-ink-3 hover:text-ink-2">Back to home</Link>
       </div>
     </main>
   );

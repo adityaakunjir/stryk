@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Loader2, Minus, Plus, Shield, Award, AlertTriangle, AlertOctagon } from "lucide-react";
+import { Loader2, Minus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
+import { Chip } from "@/components/ui/surface";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { apiErrorText } from "@/lib/api-error";
 
 interface StatSubmissionModalProps {
   isOpen: boolean;
@@ -100,216 +104,136 @@ export function StatSubmissionModal({ isOpen, onClose, matchId, matchFormat, isG
 
       const data = await res.json();
       if (data.success) {
-        toast.success("Stats submitted successfully! Pending verification.");
+        toast.success("Stats sent. Your teammates will confirm them.");
         onSuccess();
         onClose();
       } else {
-        toast.error(data.message || "Failed to submit stats.");
+        toast.error(apiErrorText(data, "Couldn't send your stats. Try again."));
       }
     } catch (err) {
       console.error(err);
-      toast.error("An error occurred while submitting stats.");
+      toast.error("Couldn't reach STRYK. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  if (!isOpen) return null;
+  const tabs = (["Core", "Attack", "Defense", "GK", "Discipline"] as const).filter((t) => t !== "GK" || isGoalkeeper);
+  const tabLabel: Record<string, string> = { Core: "Main", Attack: "Attack", Defense: "Defence", GK: "Keeper", Discipline: "Cards" };
 
-  const renderStatRow = (label: string, value: number, setter: React.Dispatch<React.SetStateAction<number>>, max: number = 99) => (
-    <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-      <div className="font-bold text-white uppercase tracking-widest text-sm">{label}</div>
-      <div className="flex items-center gap-4">
-        <button 
-          onClick={() => handleDecrement(setter, value)}
-          className="w-8 h-8 rounded-full glass-panel flex items-center justify-center hover:glass-panel0 transition"
-        >
-          <Minus size={14} className="text-white/60" />
-        </button>
-        <div className="w-6 text-center font-display text-xl text-white">{value}</div>
-        <button 
-          onClick={() => handleIncrement(setter, value, max)}
-          className="w-8 h-8 rounded-full bg-[#C6FF00]/10 flex items-center justify-center hover:bg-[#C6FF00]/20 transition"
-        >
-          <Plus size={14} className="text-[#C6FF00]" />
-        </button>
-      </div>
-    </div>
+  const stepper = (label: string, value: number, setter: React.Dispatch<React.SetStateAction<number>>, max: number = 99, tone?: "warn" | "live") => (
+    <li className="flex items-center gap-3 px-4 py-2.5">
+      <span className={cn("min-w-0 flex-1 text-[15px] font-medium", tone === "warn" && "text-[#F5C451]", tone === "live" && "text-live")}>{label}</span>
+      <button
+        type="button"
+        onClick={() => handleDecrement(setter, value)}
+        disabled={value === 0}
+        aria-label={`One less ${label.toLowerCase()}`}
+        className="s-press grid size-11 place-items-center rounded-full bg-white/[0.06] text-ink disabled:opacity-30"
+      >
+        <Minus size={18} />
+      </button>
+      <span className="w-8 text-center font-display text-[24px] tabular-nums" aria-live="polite">{value}</span>
+      <button
+        type="button"
+        onClick={() => handleIncrement(setter, value, max)}
+        disabled={value >= max}
+        aria-label={`One more ${label.toLowerCase()}`}
+        className="s-press grid size-11 place-items-center rounded-full bg-volt text-volt-ink disabled:bg-white/[0.06] disabled:text-ink-3"
+      >
+        <Plus size={18} />
+      </button>
+    </li>
   );
 
+  const toggle = (label: string, on: boolean, set: (v: boolean) => void, hint?: string, danger?: boolean) => (
+    <li>
+      <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left">
+        <span className="min-w-0 flex-1">
+          <span className={cn("block text-[15px] font-medium", on && danger && "text-live")}>{label}</span>
+          {hint ? <span className="block text-[13px] text-ink-3">{hint}</span> : null}
+        </span>
+        <span className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors", on ? (danger ? "bg-live" : "bg-volt") : "bg-white/[0.12]")}>
+          <span className={cn("absolute top-1 size-5 rounded-full transition-all", on ? "left-6 bg-ground" : "left-1 bg-ink-2")} />
+        </span>
+      </button>
+    </li>
+  );
+
+  const list = "divide-y divide-line rounded-3xl border border-line bg-surface";
+
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/60 "
-          onClick={onClose}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-md bg-[#0a0a0a] border border-white/10 rounded-3xl p-6 shadow-2xl flex flex-col max-h-[90vh]"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-display text-2xl uppercase italic tracking-wide text-white">Match Stats</h3>
-            </div>
-            <button onClick={onClose} className="p-2 rounded-full hover:glass-panel0 text-white/50 hover:text-white transition">
-              <X size={20} />
-            </button>
-          </div>
+    <Sheet open={isOpen} onClose={onClose} title="Your stats from this game">
+      <p className="-mt-1 mb-4 text-[14px] text-ink-3">Teammates confirm these before they count on your card.</p>
 
-          {/* TABS */}
-          <div className="flex overflow-x-auto custom-scrollbar gap-2 mb-4 pb-2">
-            {["Core", "Attack", "Defense", "GK", "Discipline"].map(tab => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab as any)}
-                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest whitespace-nowrap transition ${activeTab === tab ? "glass-panel text-white" : "glass-panel text-white/50 hover:glass-panel0"}`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-3">
-            {activeTab === "Core" && (
-              <>
-                {renderStatRow("Goals", goals, setGoals, goalCap)}
-                {renderStatRow("Assists", assists, setAssists)}
-
-                <div 
-                  onClick={() => setNoShow(!noShow)}
-                  className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition ${noShow ? 'bg-red-500/10 border-red-500/50' : 'bg-white/[0.02] border-white/5'}`}
-                >
-                  <div className="flex items-center gap-2">
-                    <AlertOctagon size={16} className={noShow ? "text-red-500" : "text-white/40"} />
-                    <div className={`font-bold uppercase tracking-widest text-sm ${noShow ? 'text-red-500' : 'text-white'}`}>Did Not Show Up</div>
-                  </div>
-                  <div className={`w-12 h-6 rounded-full flex items-center p-1 transition ${noShow ? 'bg-red-500' : 'glass-panel0'}`}>
-                    <div className={`w-4 h-4 rounded-full glass-panel shadow-md transform transition ${noShow ? 'translate-x-6' : 'translate-x-0'}`} />
-                  </div>
-                </div>
-              </>
-            )}
-
-            {activeTab === "Attack" && (
-              <>
-                {renderStatRow("Shots on Target", shotsOnTarget, setShotsOnTarget)}
-                {renderStatRow("Key Passes", keyPasses, setKeyPasses)}
-                {renderStatRow("Prog. Passes", progressivePasses, setProgressivePasses)}
-              </>
-            )}
-
-            {activeTab === "Defense" && (
-              <>
-                {renderStatRow("Tackles", tackles, setTackles)}
-                {renderStatRow("Interceptions", interceptions, setInterceptions)}
-                {renderStatRow("Blocks", blocks, setBlocks)}
-                {renderStatRow("Clearances", clearances, setClearances)}
-                {renderStatRow("Ball Recoveries", ballRecoveries, setBallRecoveries)}
-                {renderStatRow("Duels Won", duelsWon, setDuelsWon)}
-                {renderStatRow("Aerial Duels Won", aerialDuelsWon, setAerialDuelsWon)}
-
-                {!isGoalkeeper && (
-                  <div 
-                    onClick={() => setCleanSheet(!cleanSheet)}
-                    className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition mt-4 ${cleanSheet ? 'bg-blue-500/10 border-blue-500/50' : 'bg-white/[0.02] border-white/5'}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Shield size={16} className={cleanSheet ? "text-blue-400" : "text-white/40"} />
-                      <div className={`font-bold uppercase tracking-widest text-sm ${cleanSheet ? 'text-blue-400' : 'text-white'}`}>Clean Sheet</div>
-                    </div>
-                    <div className={`w-12 h-6 rounded-full flex items-center p-1 transition ${cleanSheet ? 'bg-blue-500' : 'glass-panel0'}`}>
-                      <div className={`w-4 h-4 rounded-full glass-panel shadow-md transform transition ${cleanSheet ? 'translate-x-6' : 'translate-x-0'}`} />
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-
-            {activeTab === "GK" && (
-              <>
-                {isGoalkeeper ? (
-                  <>
-                    {renderStatRow("Saves", saves, setSaves)}
-                    {renderStatRow("Big Saves", bigSaves, setBigSaves)}
-                    {renderStatRow("Penalty Saves", penaltySaves, setPenaltySaves)}
-                    {renderStatRow("Distribution Assists", distributionAssists, setDistributionAssists)}
-                    
-                    <div 
-                      onClick={() => setCleanSheet(!cleanSheet)}
-                      className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition mt-4 ${cleanSheet ? 'bg-blue-500/10 border-blue-500/50' : 'bg-white/[0.02] border-white/5'}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Shield size={16} className={cleanSheet ? "text-blue-400" : "text-white/40"} />
-                        <div className={`font-bold uppercase tracking-widest text-sm ${cleanSheet ? 'text-blue-400' : 'text-white'}`}>Clean Sheet</div>
-                      </div>
-                      <div className={`w-12 h-6 rounded-full flex items-center p-1 transition ${cleanSheet ? 'bg-blue-500' : 'glass-panel0'}`}>
-                        <div className={`w-4 h-4 rounded-full glass-panel shadow-md transform transition ${cleanSheet ? 'translate-x-6' : 'translate-x-0'}`} />
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="p-4 text-center text-white/50 text-sm">
-                    Only available for Goalkeepers.
-                  </div>
-                )}
-              </>
-            )}
-
-            {activeTab === "Discipline" && (
-              <>
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle size={16} className="text-yellow-400" />
-                    <div className="font-bold text-yellow-400 uppercase tracking-widest text-sm">Yellow Cards</div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <button onClick={() => handleDecrement(setYellowCards, yellowCards)} className="w-8 h-8 rounded-full glass-panel flex items-center justify-center hover:glass-panel0 transition">
-                      <Minus size={14} className="text-white/60" />
-                    </button>
-                    <div className="w-6 text-center font-display text-xl text-white">{yellowCards}</div>
-                    <button onClick={() => handleIncrement(setYellowCards, yellowCards, 2)} className="w-8 h-8 rounded-full bg-yellow-400/10 flex items-center justify-center hover:bg-yellow-400/20 transition">
-                      <Plus size={14} className="text-yellow-400" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-                  <div className="flex items-center gap-2">
-                    <AlertOctagon size={16} className="text-red-500" />
-                    <div className="font-bold text-red-500 uppercase tracking-widest text-sm">Red Cards</div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <button onClick={() => handleDecrement(setRedCards, redCards)} className="w-8 h-8 rounded-full glass-panel flex items-center justify-center hover:glass-panel0 transition">
-                      <Minus size={14} className="text-white/60" />
-                    </button>
-                    <div className="w-6 text-center font-display text-xl text-white">{redCards}</div>
-                    <button onClick={() => handleIncrement(setRedCards, redCards, 1)} className="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center hover:bg-red-500/20 transition">
-                      <Plus size={14} className="text-red-500" />
-                    </button>
-                  </div>
-                </div>
-
-                {renderStatRow("Own Goals", ownGoals, setOwnGoals)}
-              </>
-            )}
-
-          </div>
-
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="w-full mt-4 h-12 shrink-0 rounded-2xl glass-panel text-white font-display tracking-[0.2em] uppercase font-bold transition duration-200 hover:glass-panel0 disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {loading ? <Loader2 size={18} className="animate-spin" /> : "SUBMIT STATS"}
-          </button>
-        </motion.div>
+      <div className="s-no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Stat groups">
+        {tabs.map((tab) => (
+          <Chip key={tab} role="tab" aria-selected={activeTab === tab} selected={activeTab === tab} onClick={() => setActiveTab(tab)}>
+            {tabLabel[tab]}
+          </Chip>
+        ))}
       </div>
-    </AnimatePresence>
+
+      <div className="space-y-3">
+        {activeTab === "Core" && (
+          <>
+            <ul className={list}>
+              {stepper("Goals", goals, setGoals, goalCap)}
+              {stepper("Assists", assists, setAssists)}
+            </ul>
+            <ul className={list}>{toggle("I didn't play", noShow, setNoShow, "Turn on if you missed this game", true)}</ul>
+          </>
+        )}
+
+        {activeTab === "Attack" && (
+          <ul className={list}>
+            {stepper("Shots on target", shotsOnTarget, setShotsOnTarget)}
+            {stepper("Key passes", keyPasses, setKeyPasses)}
+            {stepper("Forward passes", progressivePasses, setProgressivePasses)}
+          </ul>
+        )}
+
+        {activeTab === "Defense" && (
+          <>
+            <ul className={list}>
+              {stepper("Tackles", tackles, setTackles)}
+              {stepper("Interceptions", interceptions, setInterceptions)}
+              {stepper("Blocks", blocks, setBlocks)}
+              {stepper("Clearances", clearances, setClearances)}
+              {stepper("Ball recoveries", ballRecoveries, setBallRecoveries)}
+              {stepper("Duels won", duelsWon, setDuelsWon)}
+              {stepper("Headers won", aerialDuelsWon, setAerialDuelsWon)}
+            </ul>
+            {!isGoalkeeper && <ul className={list}>{toggle("Clean sheet", cleanSheet, setCleanSheet, "Your team didn't concede")}</ul>}
+          </>
+        )}
+
+        {activeTab === "GK" && isGoalkeeper && (
+          <>
+            <ul className={list}>
+              {stepper("Saves", saves, setSaves)}
+              {stepper("Big saves", bigSaves, setBigSaves)}
+              {stepper("Penalty saves", penaltySaves, setPenaltySaves)}
+              {stepper("Assists from your passes", distributionAssists, setDistributionAssists)}
+            </ul>
+            <ul className={list}>{toggle("Clean sheet", cleanSheet, setCleanSheet, "Your team didn't concede")}</ul>
+          </>
+        )}
+
+        {activeTab === "Discipline" && (
+          <ul className={list}>
+            {stepper("Yellow cards", yellowCards, setYellowCards, 2, "warn")}
+            {stepper("Red cards", redCards, setRedCards, 1, "live")}
+            {stepper("Own goals", ownGoals, setOwnGoals)}
+          </ul>
+        )}
+      </div>
+
+      <div className="sticky bottom-0 -mx-4 mt-4 bg-surface px-4 pb-1 pt-3">
+        <Button size="lg" onClick={handleSubmit} disabled={loading} className="w-full">
+          {loading ? <><Loader2 className="animate-spin" /> Sending</> : "Send my stats"}
+        </Button>
+      </div>
+    </Sheet>
   );
 }
