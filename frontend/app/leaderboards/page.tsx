@@ -193,7 +193,7 @@ const TIER_RING: Record<string, string> = { gold: "border-gold", silver: "border
 const tierKey = (frame: string) => (["gold", "silver", "bronze"].includes(frame?.toLowerCase()) ? frame.toLowerCase() : "bronze");
 const tierName = (frame: string) => tierKey(frame)[0].toUpperCase() + tierKey(frame).slice(1);
 const avatarFor = (player: { username: string; avatarUrl?: string | null }) =>
-  player.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(player.username)}`;
+  player.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(player.username)}&backgroundColor=26262b&textColor=e8e8ed`;
 
 const PODIUM = {
   1: { ring: "bg-[conic-gradient(from_180deg,#F8E7B4,#B88A3E,#F8E7B4,#D9B266,#F8E7B4)]", block: "h-28 bg-[linear-gradient(180deg,rgba(238,215,156,0.42),rgba(210,172,94,0.12)_70%,rgba(210,172,94,0.04))] border-gold/40", num: "s-gold-text text-[46px]" },

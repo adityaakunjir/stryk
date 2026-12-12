@@ -385,12 +385,12 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
    ========================================= */
 
 /* --- Scene colours: the backdrop names the section; the accent follows it --- */
-@property --amb-a { syntax: "<color>"; inherits: true; initial-value: rgba(120, 140, 255, 0.22); }
-@property --amb-b { syntax: "<color>"; inherits: true; initial-value: rgba(255, 140, 90, 0.10); }
+@property --amb-a { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.07); }
+@property --amb-b { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.03); }
 
 .s-backdrop {
-  --amb-a: rgba(120, 140, 255, 0.20);
-  --amb-b: rgba(255, 150, 100, 0.09);
+  --amb-a: rgba(255, 255, 255, 0.07);
+  --amb-b: rgba(255, 255, 255, 0.03);
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -423,15 +423,12 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
   top: 50%;
   border-top: 1px solid rgba(255, 255, 255, 0.035);
 }
-.s-backdrop[data-scene="home"] { --amb-a: rgba(255, 150, 70, 0.26); --amb-b: rgba(255, 70, 120, 0.11); }
-.s-backdrop[data-scene="play"] { --amb-a: rgba(10, 132, 255, 0.30); --amb-b: rgba(90, 200, 250, 0.12); }
-.s-backdrop[data-scene="ranks"] { --amb-a: rgba(255, 196, 60, 0.25); --amb-b: rgba(255, 110, 40, 0.10); }
-.s-backdrop[data-scene="profile"] { --amb-a: rgba(140, 100, 255, 0.30); --amb-b: rgba(255, 90, 200, 0.10); }
-
-body:has(.s-backdrop[data-scene="home"]) { --s-volt: #FFB45E; }
-body:has(.s-backdrop[data-scene="play"]) { --s-volt: #64D2FF; }
-body:has(.s-backdrop[data-scene="ranks"]) { --s-volt: #FFD36B; }
-body:has(.s-backdrop[data-scene="profile"]) { --s-volt: #C3A6FF; }
+/* Sections differ by light, not by colour: one calm neutral glow that
+   shifts strength per tab, so the app never turns into a colour wheel. */
+.s-backdrop[data-scene="home"] { --amb-a: rgba(255, 255, 255, 0.09); --amb-b: rgba(255, 255, 255, 0.035); }
+.s-backdrop[data-scene="play"] { --amb-a: rgba(230, 240, 255, 0.08); --amb-b: rgba(255, 255, 255, 0.03); }
+.s-backdrop[data-scene="ranks"] { --amb-a: rgba(255, 244, 220, 0.08); --amb-b: rgba(255, 255, 255, 0.03); }
+.s-backdrop[data-scene="profile"] { --amb-a: rgba(255, 255, 255, 0.07); --amb-b: rgba(255, 255, 255, 0.035); }
 
 /* --- Surfaces --- */
 .s-card {

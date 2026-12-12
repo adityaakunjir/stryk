@@ -80,7 +80,7 @@ export default function HomePage() {
             handle: f.user.username,
             ovr: f.user.overall || 60,
             pos: f.user.position || "CAM",
-            avatar: f.user.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(f.user.username)}`,
+            avatar: f.user.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(f.user.username)}&backgroundColor=26262b&textColor=e8e8ed`,
           })));
           setFriendRequests((data.incomingRequests || []).length);
         }

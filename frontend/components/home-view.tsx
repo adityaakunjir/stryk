@@ -16,10 +16,10 @@ import { CountUp, KickoffClock, TiltCard } from "@/components/motion-bits";
 import { kickoffLabel, countdown, type FootballWeek, type WeekGame } from "@/lib/use-football-week";
 
 const HUB: { href: string; title: string; sub: string; icon: LucideIcon | typeof BallIcon; tint: string }[] = [
-  { href: "/matches", title: "Play", sub: "Open games near you", icon: BallIcon, tint: "rgba(10,132,255,0.32)" },
-  { href: "/leaderboards", title: "Ranks", sub: "See where you stand", icon: Trophy, tint: "rgba(255,196,60,0.28)" },
-  { href: "/search", title: "Scout", sub: "Find players to add", icon: UserSearch, tint: "rgba(140,100,255,0.30)" },
-  { href: "/history", title: "History", sub: "Your results and stats", icon: History, tint: "rgba(255,120,70,0.28)" },
+  { href: "/matches", title: "Play", sub: "Open games near you", icon: BallIcon, tint: "rgba(255,255,255,0.08)" },
+  { href: "/leaderboards", title: "Ranks", sub: "See where you stand", icon: Trophy, tint: "rgba(255,255,255,0.08)" },
+  { href: "/search", title: "Scout", sub: "Find players to add", icon: UserSearch, tint: "rgba(255,255,255,0.08)" },
+  { href: "/history", title: "History", sub: "Your results and stats", icon: History, tint: "rgba(255,255,255,0.08)" },
 ];
 
 export type SquadFriend = { name: string; handle: string; ovr: number; pos: string; avatar: string };
