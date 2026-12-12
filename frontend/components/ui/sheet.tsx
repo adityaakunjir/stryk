@@ -26,7 +26,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-[28px] border-t border-line bg-surface text-ink"
+            className="flex max-h-[90dvh] w-full max-w-md flex-col rounded-t-[28px] border-t border-line-strong s-card-raised text-ink"
           >
             <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-white/15" />
             <div className="flex shrink-0 items-center justify-between px-4 pb-2 pt-3">

@@ -740,7 +740,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
 
   if (!match) {
     return (
-      <main className="stryk-mobile-shell text-white bg-[#151515] min-h-screen flex flex-col justify-center items-center px-6 text-center">
+      <main className="stryk-mobile-shell text-white min-h-screen flex flex-col justify-center items-center px-6 text-center">
         <h1 className="text-2xl font-display font-black italic tracking-widest text-white uppercase">Match Not Found</h1>
         <p className="text-sm text-white/60 mt-2 font-semibold">This match may have been cancelled or deleted.</p>
         <button 
@@ -789,7 +789,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
   };
 
   return (
-    <main className="stryk-mobile-shell bg-[#151515] min-h-[100dvh] text-white">
+    <main className="stryk-mobile-shell min-h-[100dvh] text-white">
       {/* Premium Marble Background */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none"
@@ -807,44 +807,44 @@ export default function MatchDetailsPage({ params }: PageProps) {
             <ArrowLeft size={18} className="text-white" />
           </button>
           
-          <div className="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-[10px] font-black text-[#A28B52]">
+          <div className="w-10 h-10 rounded-full glass-panel flex items-center justify-center text-[10px] font-black text-gold">
             {match.format}
           </div>
         </div>
 
         {/* Left-Aligned Page Title Block */}
         <div className="shrink-0 mb-4 pl-2 z-10">
-          <div className="text-[10px] tracking-[0.2em] font-black uppercase text-[#A28B52] mb-1">
+          <div className="text-[10px] tracking-[0.2em] font-black uppercase text-gold mb-1">
             MATCH LOBBY
           </div>
-          <h1 className="font-display font-black italic uppercase text-[36px] tracking-tight text-white leading-none">
+          <h1 className="s-display s-slant uppercase text-[40px] text-white leading-[0.95]">
             {match.title}
           </h1>
         </div>
 
         {/* Match Summary Card */}
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/5 bg-[#1A1A1A]/85 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] mb-4 shrink-0 z-10">
+        <div className="relative overflow-hidden rounded-[2rem] s-card s-stripes p-5 mb-4 shrink-0 z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <span className="text-[10px] font-black tracking-widest text-[#D4F829] bg-[#D4F829]/10 px-3 py-1 rounded-full uppercase flex items-center gap-1.5 border border-[#D4F829]/10">
-              <span className="size-1.5 rounded-full bg-[#D4F829] animate-pulse" />
+              <span className="s-live-dot size-1.5 rounded-full bg-[#D4F829]" />
               {statusLabel}
             </span>
-            <span className="text-[10px] font-black tracking-widest text-[#A28B52] bg-[#A28B52]/10 px-3 py-1 rounded-full uppercase border border-[#A28B52]/10">
+            <span className="text-[10px] font-black tracking-widest text-gold bg-gold/10 px-3 py-1 rounded-full uppercase border border-gold/10">
               {participants.length}/{match.maxPlayers} players
             </span>
           </div>
 
           <div className="space-y-2 text-[12px] text-white/70 font-medium">
             <div className="flex items-center gap-2">
-              <MapPin size={13} className="text-[#A28B52] shrink-0" />
+              <MapPin size={13} className="text-gold shrink-0" />
               <span className="truncate">{match.turf ? `${match.turf} (${match.location})` : match.location}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Calendar size={13} className="text-[#A28B52] shrink-0" />
+              <Calendar size={13} className="text-gold shrink-0" />
               <span>{formatDateTime(match.matchDate)}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Crown size={13} className="text-[#A28B52] shrink-0" />
+              <Crown size={13} className="text-gold shrink-0" />
               <span>
                 Host: <span className="font-bold text-white">{hostName}</span>
               </span>
@@ -959,7 +959,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
             onClick={() => setViewMode("roster")}
             className={`py-2 rounded-full text-[10px] font-black tracking-wider uppercase transition cursor-pointer ${
               viewMode === "roster"
-                ? "bg-[#A28B52] text-[#151515] shadow-lg"
+                ? "bg-[#D4F829] text-[#151515] shadow-[0_0_18px_rgba(212,248,41,0.35)] s-pop"
                 : "text-white/60 hover:text-white"
             }`}
           >
@@ -969,7 +969,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
             onClick={() => setViewMode("tactical")}
             className={`py-2 rounded-full text-[10px] font-black tracking-wider uppercase transition cursor-pointer ${
               viewMode === "tactical"
-                ? "bg-[#A28B52] text-[#151515] shadow-lg"
+                ? "bg-[#D4F829] text-[#151515] shadow-[0_0_18px_rgba(212,248,41,0.35)] s-pop"
                 : "text-white/60 hover:text-white"
             }`}
           >
@@ -987,7 +987,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
           <div className="shrink-0 flex flex-col gap-3 w-full mb-4">
             <div className="grid grid-cols-2 gap-3">
               {/* Team A Column */}
-              <div className="rounded-[1.75rem] border border-white/5 bg-[#1A1A1A]/85 p-4 flex flex-col min-h-[220px]">
+              <div className="rounded-[1.75rem] s-card p-4 flex flex-col min-h-[220px]">
                 <div className="flex items-center justify-between pb-2 mb-3 border-b border-white/5">
                   <span className="text-[10px] font-black tracking-wider text-white uppercase truncate">
                     {match.teamAName || "TEAM A"}
@@ -1048,7 +1048,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
               </div>
 
               {/* Team B Column */}
-              <div className="rounded-[1.75rem] border border-white/5 bg-[#1A1A1A]/85 p-4 flex flex-col min-h-[220px]">
+              <div className="rounded-[1.75rem] s-card p-4 flex flex-col min-h-[220px]">
                 <div className="flex items-center justify-between pb-2 mb-3 border-b border-white/5">
                   <span className="text-[10px] font-black tracking-wider text-white uppercase truncate">
                     {match.teamBName || "TEAM B"}
@@ -1129,7 +1129,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                       </div>
                       <span className="text-[10px] font-bold text-white/70">{p.user.username}</span>
                       <div className="flex items-center gap-1.5 ml-0.5">
-                        <span className="text-[9px] font-black text-[#A28B52]">{p.user.overall || 60}</span>
+                        <span className="text-[9px] font-black text-gold">{p.user.overall || 60}</span>
                         {isHost && p.user.id !== currentUserId && (
                           <button
                             onClick={() => handleKickPlayer(p.user.id)}
@@ -1183,7 +1183,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
             </h2>
 
             {/* My Stats Status */}
-            <div className="mb-6 p-5 rounded-[2rem] bg-white/[0.03] border border-white/[0.08] shadow-lg">
+            <div className="mb-6 p-5 rounded-[2rem] s-card">
               <h3 className="text-white text-sm font-bold mb-2 tracking-wide">Your Match Performance</h3>
               {hasSubmittedStats ? (
                 <div className="flex items-center gap-3 text-[#D4F829] text-xs font-medium bg-[#D4F829]/10 p-3 rounded-xl border border-[#D4F829]/20">
@@ -1274,13 +1274,13 @@ export default function MatchDetailsPage({ params }: PageProps) {
         )}        {/* Bottom Primary CTAs */}
         <div className="shrink-0 mt-4 w-full mb-4">
           {isJoined ? (
-            <div className="relative flex flex-col gap-0 p-5 rounded-[2rem] bg-[#1A1A1A]/85 shadow-[0_30px_80px_rgba(0,0,0,0.6)] overflow-hidden border border-white/5">
+            <div className="relative flex flex-col gap-0 p-5 rounded-[2rem] s-card-raised overflow-hidden">
               <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#D4F829]/40 to-transparent" />
               <div className="pointer-events-none absolute left-1/2 -top-10 -translate-x-1/2 size-24 rounded-full bg-[#D4F829]/10 blur-2xl" />
               
               <div className="flex items-start justify-between gap-4 relative z-10 mb-4">
                 <div>
-                  <h3 className="text-[10px] tracking-[0.2em] font-black uppercase text-[#A28B52]">
+                  <h3 className="text-[10px] tracking-[0.2em] font-black uppercase text-gold">
                     Action Center
                   </h3>
                   <p className="mt-1.5 text-[12px] font-medium text-white/90">
@@ -1343,7 +1343,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
               </div>
             </div>
           ) : (
-            <div className="relative p-5 rounded-[2rem] bg-[#1A1A1A]/85 shadow-[0_30px_80px_rgba(0,0,0,0.6)] overflow-hidden border border-white/5">
+            <div className="relative p-5 rounded-[2rem] s-card-raised overflow-hidden">
               <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#D4F829]/40 to-transparent" />
               <button
                 onClick={handleJoinMatch}
@@ -1393,7 +1393,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
 
               <div className="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-3">
                 {friendsLoading ? (
-                  <div className="flex justify-center py-10"><Loader2 className="animate-spin text-[#A28B52]" /></div>
+                  <div className="flex justify-center py-10"><Loader2 className="animate-spin text-gold" /></div>
                 ) : friends.length === 0 ? (
                   <div className="text-center py-10 text-white/40 text-sm">No friends found. Add some friends first!</div>
                 ) : (
@@ -1454,7 +1454,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
         {showPrivateJoinModal && (
           <div className="absolute inset-0 z-50 flex items-center justify-center p-5 animate-in fade-in duration-200">
             <div className="absolute inset-0 bg-black/60 " onClick={() => setShowPrivateJoinModal(false)} />
-            <div className="relative w-full max-w-sm rounded-[2rem] bg-[#111] border border-[#A28B52]/20 shadow-2xl p-6 overflow-hidden">
+            <div className="relative w-full max-w-sm rounded-[2rem] bg-[#111] border border-gold/20 shadow-2xl p-6 overflow-hidden">
               <button
                 onClick={() => setShowPrivateJoinModal(false)}
                 className="absolute top-5 right-5 w-8 h-8 rounded-full glass-panel flex items-center justify-center text-white/50 hover:text-white transition z-10 cursor-pointer"
@@ -1478,7 +1478,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                 className="space-y-4"
               >
                 <div>
-                  <label className="text-[10px] tracking-[0.15em] uppercase text-[#A28B52] font-black block mb-2 pl-2 drop-shadow-sm">
+                  <label className="text-[10px] tracking-[0.15em] uppercase text-gold font-black block mb-2 pl-2 drop-shadow-sm">
                     Password
                   </label>
                   <input
@@ -1487,7 +1487,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                     placeholder="Enter match password"
                     value={privateJoinPassword}
                     onChange={(e) => setPrivateJoinPassword(e.target.value)}
-                    className="w-full h-12 px-4 rounded-[1.25rem] border border-[#A28B52]/10 glass-panel text-[15px] text-[#EFE8D6] placeholder-white/20 outline-none focus:border-[#D4F829]/50 focus:ring-1 focus:ring-[#D4F829]/50 transition duration-300 font-medium"
+                    className="w-full h-12 px-4 rounded-[1.25rem] border border-gold/10 glass-panel text-[15px] text-[#EFE8D6] placeholder-white/20 outline-none focus:border-[#D4F829]/50 focus:ring-1 focus:ring-[#D4F829]/50 transition duration-300 font-medium"
                   />
                 </div>
 
@@ -1519,7 +1519,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
 
 function MatchLobbyLoading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <main className="stryk-mobile-shell bg-[#151515] min-h-[100dvh] text-white">
+    <main className="stryk-mobile-shell min-h-[100dvh] text-white">
       {/* Premium Marble Background */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none"
@@ -1545,7 +1545,7 @@ function MatchLobbyLoading({ title, subtitle }: { title: string; subtitle: strin
 
 function MatchViewPreparing({ label }: { label: string }) {
   return (
-    <div className="mb-4 grid min-h-[260px] w-full place-items-center rounded-[2rem] border border-white/5 bg-[#151515]/70 px-6 text-center">
+    <div className="mb-4 grid min-h-[260px] w-full place-items-center rounded-[2rem] border border-white/5 s-card px-6 text-center">
       <div>
         <Loader2 className="mx-auto mb-3 size-6 animate-spin text-[#D4F829]" />
         <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/45">
@@ -1559,7 +1559,7 @@ function MatchViewPreparing({ label }: { label: string }) {
 function MatchMetric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-[1.1rem] border border-[#151515]/10 glass-panel px-3 py-3 text-left shadow-sm ">
-      <div className="mb-1.5 flex items-center gap-1.5 text-[#A28B52]">
+      <div className="mb-1.5 flex items-center gap-1.5 text-gold">
         {icon}
         <span className="truncate text-[8px] font-black uppercase tracking-[0.2em]">{label}</span>
       </div>
@@ -1574,12 +1574,12 @@ export function TeamChip({ label, value, tone }: { label: string; value: number;
   const active = tone === "lime";
   return (
     <div className="rounded-[1rem] border border-[#151515]/10 glass-panel px-3 py-2 shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
-      <div className={`text-[8px] font-black uppercase tracking-[0.2em] ${active ? "text-[#D4F829]" : "text-[#A28B52]"}`}>
+      <div className={`text-[8px] font-black uppercase tracking-[0.2em] ${active ? "text-[#D4F829]" : "text-gold"}`}>
         {label}
       </div>
       <div className="mt-1 flex items-center justify-between">
         <span className="font-display text-[22px] font-black italic leading-none text-white">{value}</span>
-        <span className={`size-2 rounded-full ${active ? "bg-[#D4F829] shadow-[0_0_10px_rgba(212,248,41,0.8)]" : "bg-[#A28B52]"}`} />
+        <span className={`size-2 rounded-full ${active ? "bg-[#D4F829] shadow-[0_0_10px_rgba(212,248,41,0.8)]" : "bg-gold"}`} />
       </div>
     </div>
   );

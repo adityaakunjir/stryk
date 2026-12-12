@@ -9,13 +9,14 @@ import { toast } from "sonner";
 import { ProgressionSpend } from "@/components/progression-spend";
 import { TabBar } from "@/components/tab-bar";
 import { Surface, ScreenTitle } from "@/components/ui/surface";
+import { CountUp } from "@/components/motion-bits";
 
 type Row = { icon: LucideIcon; label: string; meta: string; href?: string; onClick?: () => void };
 
 function RowItem({ icon: Icon, label, meta, href, onClick }: Row) {
   const body = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.06] text-ink"><Icon size={18} /></span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-line bg-[linear-gradient(160deg,rgba(212,248,41,0.14),rgba(212,248,41,0.03))] text-volt"><Icon size={18} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold">{label}</span>
         <span className="block truncate text-[13px] text-ink-3">{meta}</span>
@@ -72,32 +73,49 @@ export default function SettingsPage() {
   ];
 
   return (
-    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-ground text-ink">
+    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain text-ink">
       <div className="relative min-h-[100dvh] w-full max-w-md pb-[calc(96px+env(safe-area-inset-bottom))]">
-        <header className="sticky top-0 z-30 bg-ground px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+        <header className="s-topbar sticky top-0 z-30  px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
           <ScreenTitle title="Profile" />
         </header>
 
         <div className="space-y-6 px-4 pt-1">
-          <Surface className="s-rise flex items-center gap-4 p-4">
-            <div className="relative shrink-0">
-              {playerData.avatar ? (
-                <img src={playerData.avatar} alt="" width={64} height={64} className="size-16 rounded-full border border-line-strong object-cover" />
-              ) : (
-                <span className="grid size-16 place-items-center rounded-full bg-white/[0.06] text-ink-3"><User size={24} /></span>
-              )}
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-gold/40 bg-raised px-1.5 font-display text-[14px] leading-5 text-gold-soft tabular-nums">{rating}</span>
+          <Surface className="s-rise s-stripes relative overflow-hidden p-4">
+            <span aria-hidden="true" className="s-spotlight pointer-events-none absolute -left-10 -top-16 size-64" />
+            <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full border-2 border-white/[0.05]" />
+            <div className="relative flex items-center gap-4">
+              <div className="relative shrink-0">
+                <span className="block rounded-full bg-[conic-gradient(from_200deg,#D4F829,#EED79C,#1F8A4C,#D4F829)] p-[3px]">
+                  {playerData.avatar ? (
+                    <img src={playerData.avatar} alt="" width={72} height={72} className="size-[72px] rounded-full border-2 border-ground object-cover" />
+                  ) : (
+                    <span className="grid size-[72px] place-items-center rounded-full border-2 border-ground bg-[linear-gradient(160deg,#24362B,#101912)] text-ink-3"><User size={26} /></span>
+                  )}
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="s-display truncate text-[30px]">{name}</p>
+                {playerData.username && <p className="truncate text-[14px] text-ink-3">@{playerData.username}</p>}
+                <p className="mt-1 text-[13px] font-medium text-ink-2">{playerData.position || "CAM"} · {playerData.playStyle || "Playmaker"}</p>
+              </div>
+              <div className="shrink-0 text-center">
+                <p className="s-display s-gold-text text-[44px]"><CountUp value={rating} /></p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-soft/80">OVR</p>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[20px] font-semibold leading-tight">{name}</p>
-              {playerData.username && <p className="truncate text-[14px] text-ink-3">@{playerData.username}</p>}
-              <p className="mt-1 text-[13px] text-ink-2">{playerData.position || "CAM"} · {playerData.playStyle || "Playmaker"}</p>
+            <div className="relative mt-4 grid grid-cols-4 divide-x divide-line rounded-2xl border border-line bg-black/30 py-2.5">
+              {[["Games", playerData.matchesPlayed], ["Goals", playerData.goals], ["Assists", playerData.assists], ["Wins", playerData.wins]].map(([label, value]) => (
+                <div key={label as string} className="text-center">
+                  <p className="font-display text-[24px] leading-none"><CountUp value={Number(value) || 0} /></p>
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-3">{label}</p>
+                </div>
+              ))}
             </div>
           </Surface>
 
           {groups.map((group, i) => (
             <section key={group.title} className="s-rise" style={{ "--i": i + 1 } as React.CSSProperties}>
-              <h2 className="mb-2 px-1 text-[13px] font-medium text-ink-3">{group.title}</h2>
+              <h2 className="mb-2 flex items-center gap-2 px-1 text-[12px] font-bold uppercase tracking-[0.18em] text-ink-3"><span aria-hidden="true" className="h-3 w-1 -skew-x-12 rounded-[2px] bg-volt/70" />{group.title}</h2>
               <Surface className="divide-y divide-line overflow-hidden">
                 {group.rows.map((row) => <RowItem key={row.label} {...row} />)}
               </Surface>

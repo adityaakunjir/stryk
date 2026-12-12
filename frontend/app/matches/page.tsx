@@ -301,14 +301,14 @@ export default function MatchesPage() {
   const createDisabled = createLoading || !createTitle.trim() || !createLocation.trim() || !createDateTime;
 
   return (
-    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-ground text-ink">
+    <main className="fixed inset-0 flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain text-ink">
       <div className="relative min-h-[100dvh] w-full max-w-md pb-[calc(96px+env(safe-area-inset-bottom))]">
-        <header className="sticky top-0 z-30 space-y-3 bg-ground px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+        <header className="s-topbar sticky top-0 z-30 space-y-3 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
           <ScreenTitle title="Play">
-            <button type="button" onClick={() => setShowJoinModal(true)} aria-label="Join with a code" className="s-press grid size-11 place-items-center rounded-full text-ink-2 hover:text-ink">
+            <button type="button" onClick={() => setShowJoinModal(true)} aria-label="Join with a code" className="s-press grid size-11 place-items-center rounded-full border border-line bg-white/[0.04] text-ink-2 hover:text-ink">
               <KeyRound size={21} strokeWidth={1.8} />
             </button>
-            <Link href="/recurring" aria-label="Weekly games" className="s-press grid size-11 place-items-center rounded-full text-ink-2 hover:text-ink">
+            <Link href="/recurring" aria-label="Weekly games" className="s-press grid size-11 place-items-center rounded-full border border-line bg-white/[0.04] text-ink-2 hover:text-ink">
               <Repeat size={21} strokeWidth={1.8} />
             </Link>
             <Button size="sm" className="ml-1" onClick={() => setShowCreateModal(true)}>
@@ -324,7 +324,7 @@ export default function MatchesPage() {
               placeholder="Search turf or city"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className={cn(fieldClass, "rounded-full bg-surface pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden")}
+              className={cn(fieldClass, "rounded-full pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden")}
             />
             {searchQuery && (
               <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:text-ink">
@@ -343,7 +343,7 @@ export default function MatchesPage() {
         <div className="px-4 pt-1">
           {loading ? (
             <div className="space-y-3" role="status" aria-label="Loading games">
-              {[0, 1, 2].map((i) => <div key={i} className="h-[168px] animate-pulse rounded-3xl bg-white/[0.04]" />)}
+              {[0, 1, 2].map((i) => <div key={i} className="h-[168px] s-skel rounded-3xl" />)}
             </div>
           ) : matches.length === 0 ? (
             <Surface className="s-rise px-6 py-8 text-center">
@@ -362,7 +362,6 @@ export default function MatchesPage() {
                 const currentPlayers = match.players || (match.participants ? match.participants.length : 0);
                 const maxPlayers = match.maxPlayers || 22;
                 const isFull = currentPlayers >= maxPlayers;
-                const fillPct = Math.min(100, (currentPlayers / maxPlayers) * 100);
                 const spotsLeft = Math.max(0, maxPlayers - currentPlayers);
                 const isPrivate = match.privacy === "private";
                 const k = match.matchDate ? kickoffLabel(match.matchDate) : null;
@@ -370,16 +369,16 @@ export default function MatchesPage() {
 
                 const heading = (
                   <>
-                    <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-white/[0.05] py-1.5">
-                      <span className="text-[10px] font-semibold uppercase text-ink-3">{k ? k.weekday : "Date"}</span>
-                      <span className="font-display text-[24px] leading-none tabular-nums">{k ? k.dayOfMonth : "–"}</span>
+                    <span className="flex w-[52px] shrink-0 flex-col items-center overflow-hidden rounded-2xl border border-line-strong bg-black/40">
+                      <span className="w-full bg-volt/[0.14] py-0.5 text-center text-[10px] font-bold uppercase tracking-wider text-volt">{k ? k.weekday : "Date"}</span>
+                      <span className="py-1 font-display text-[26px] leading-none tabular-nums">{k ? k.dayOfMonth : "–"}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-semibold">{match.title || "Untitled game"}</span>
+                      <span className="block truncate font-display text-[22px] uppercase leading-tight tracking-[0.02em]">{match.title || "Untitled game"}</span>
                       <span className="block truncate text-[13px] text-ink-3">{k ? `${k.days <= 1 && k.days >= 0 ? `${k.day} · ` : ""}${k.time}` : "Time TBD"} · {match.location || "Location TBD"}</span>
                     </span>
                     {isJoined ? (
-                      <span className="shrink-0 rounded-full bg-volt/[0.14] px-2.5 py-1 text-[12px] font-semibold text-volt">Joined</span>
+                      <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-volt/30 bg-volt/[0.12] px-2.5 py-1 text-[12px] font-bold text-volt"><span className="s-live-dot size-1.5" aria-hidden="true" />In</span>
                     ) : isPrivate ? (
                       <span className="flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] font-semibold text-ink-2"><Lock size={12} /> Private</span>
                     ) : null}
@@ -388,7 +387,8 @@ export default function MatchesPage() {
 
                 return (
                   <li key={match.id} className="s-rise" style={{ "--i": Math.min(index, 6) } as React.CSSProperties}>
-                    <Surface className="p-4">
+                    <Surface className="s-stripes relative overflow-hidden p-4">
+                      <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full border border-white/[0.06]" />
                       {isJoined ? (
                         <Link href={`/matches/${match.id}`} className="s-press flex items-start gap-3">{heading}</Link>
                       ) : (
@@ -396,14 +396,34 @@ export default function MatchesPage() {
                       )}
 
                       <div className="mt-4">
-                        <div className="flex justify-between gap-2 text-[12px]">
-                          <span className="text-ink-2 tabular-nums">{currentPlayers}/{maxPlayers} players</span>
+                        <div className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="flex items-center gap-2">
+                            <span className="flex -space-x-2" aria-hidden="true">
+                              {(match.participants || []).slice(0, 4).map((p: { userId?: string; username?: string; avatarUrl?: string }, pi: number) => (
+                                <span key={p.userId ?? pi} className="grid size-6 place-items-center rounded-full border-2 border-[#101812] bg-[linear-gradient(160deg,#2C4433,#15211A)] text-[10px] font-bold text-ink-2">
+                                  {(p.username || "?").charAt(0).toUpperCase()}
+                                </span>
+                              ))}
+                            </span>
+                            <span className="text-ink-2 tabular-nums">{currentPlayers}/{maxPlayers} players</span>
+                          </span>
                           <span className={cn("font-semibold tabular-nums", isFull ? "text-live" : spotsLeft <= 2 ? "text-volt" : "text-ink-3")}>
                             {isFull ? "Full" : `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left`}
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-                          <div className={cn("h-full rounded-full", isFull ? "bg-live" : "bg-volt")} style={{ width: `${fillPct}%` }} />
+                        <div className="mt-2.5 flex flex-wrap gap-[5px]" role="img" aria-label={`${currentPlayers} of ${maxPlayers} spots taken`}>
+                          {Array.from({ length: Math.min(maxPlayers, 22) }, (_, si) => (
+                            <span
+                              key={si}
+                              className={cn(
+                                "size-[10px] rounded-full",
+                                si < currentPlayers
+                                  ? cn("s-pop", isFull ? "bg-live" : "bg-volt shadow-[0_0_8px_rgba(212,248,41,0.55)]")
+                                  : "border border-dashed border-white/25",
+                              )}
+                              style={si < currentPlayers ? ({ "--i": si * 0.4 } as React.CSSProperties) : undefined}
+                            />
+                          ))}
                         </div>
                       </div>
 

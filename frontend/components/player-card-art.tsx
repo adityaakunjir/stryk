@@ -40,7 +40,7 @@ export function PlayerCardArt({
   playStyle: string;
   avatar?: string;
   stats: Stat[];
-  foil?: boolean;
+  foil?: boolean | "loop";
   className?: string;
 }) {
   const value = (label: string) => stats.find((s) => s.label === label)?.value ?? 50;
@@ -61,7 +61,7 @@ export function PlayerCardArt({
 
       {foil ? (
         <div className="pointer-events-none absolute inset-0 overflow-hidden" style={CARD_MASK} aria-hidden="true">
-          <div className="s-foil absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(100deg,transparent_0%,rgba(255,236,190,0.45)_50%,transparent_100%)]" />
+          <div className={`${foil === "loop" ? "s-foil-loop" : "s-foil"} absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(100deg,transparent_0%,rgba(255,236,190,0.45)_50%,transparent_100%)]`} />
         </div>
       ) : null}
 

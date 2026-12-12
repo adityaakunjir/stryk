@@ -10,6 +10,7 @@ import { useUser, useAuth } from "@clerk/nextjs";
 import { useStrykAuth } from "@/components/auth-provider";
 import { HomeView, type SquadFriend } from "@/components/home-view";
 import { useFootballWeek } from "@/lib/use-football-week";
+import { BallLoader } from "@/components/ball";
 
 function ModalLoading() {
   return <div role="status" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 text-volt"><Loader2 className="size-8 animate-spin" /><span className="sr-only">Loading panel…</span></div>;
@@ -92,8 +93,8 @@ export default function HomePage() {
 
   if (!isLoaded || !isAuthLoaded || !isSignedIn || !playerData.username) {
     return (
-      <main className="fixed inset-0 flex items-center justify-center bg-ground">
-        <Loader2 className="size-8 animate-spin text-volt" />
+      <main className="fixed inset-0 flex items-center justify-center">
+        <BallLoader label="Loading your home" />
       </main>
     );
   }

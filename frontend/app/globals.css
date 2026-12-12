@@ -33,21 +33,24 @@
   --stryk-warning: #FBBF24;
   --stryk-error: #EF4444;
 
-  /* STRYK design system v2 ("everyday energy, elite card").
-     One ground, one action colour (volt), gold only for earned status. */
-  --s-ground: #0B0B0A;
-  --s-surface: #151515;
-  --s-raised: #1D1D1B;
-  --s-line: rgba(255, 255, 255, 0.08);
-  --s-line-strong: rgba(255, 255, 255, 0.16);
-  --s-ink: #F5F3EE;
-  --s-ink-2: rgba(245, 243, 238, 0.72);
-  --s-ink-3: rgba(245, 243, 238, 0.54);
+  /* STRYK design system v3 "Floodlit matchday": night pitch ground,
+     volt for action, gold for earned status, grass green for the pitch. */
+  --s-ground: #050A07;
+  --s-surface: #0E1511;
+  --s-raised: #16201A;
+  --s-line: rgba(214, 255, 226, 0.08);
+  --s-line-strong: rgba(214, 255, 226, 0.16);
+  --s-ink: #F3F6EF;
+  --s-ink-2: rgba(243, 246, 239, 0.74);
+  --s-ink-3: rgba(243, 246, 239, 0.52);
   --s-volt: #D4F829;
-  --s-volt-ink: #0B0B0A;
-  --s-gold: #C9A45C;
-  --s-gold-soft: #E8D196;
+  --s-volt-ink: #071006;
+  --s-gold: #D2AC5E;
+  --s-gold-soft: #EED79C;
   --s-live: #FF5A4E;
+  --s-grass: #1F8A4C;
+  --s-grass-deep: #0B3A21;
+  --s-tabbar: 84px;
   --s-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --s-dur-ui: 180ms;
   --s-dur-reveal: 420ms;
@@ -78,6 +81,8 @@
   --color-gold: var(--s-gold);
   --color-gold-soft: var(--s-gold-soft);
   --color-live: var(--s-live);
+  --color-grass: var(--s-grass);
+  --color-grass-deep: var(--s-grass-deep);
   --ease-snap: var(--s-ease-out);
 }
 
@@ -100,7 +105,7 @@ input, textarea, select {
 }
 body {
   font-family: var(--font-sans);
-  background: var(--stryk-bg);
+  background: var(--s-ground);
   color: var(--foreground);
   touch-action: manipulation;
   position: fixed;
@@ -369,4 +374,274 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
 }
 @media (prefers-reduced-motion: reduce) {
   .s-reveal { animation: none; }
+}
+
+/* =========================================
+   DESIGN SYSTEM v3: "Floodlit matchday"
+   Every loop below animates only transform or opacity, so it stays on the
+   compositor; all of it switches off for prefers-reduced-motion.
+   ========================================= */
+
+/* --- Night-pitch backdrop (components/pitch-backdrop.tsx) --- */
+.s-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background:
+    radial-gradient(120% 60% at 50% 108%, rgba(31, 138, 76, 0.30) 0%, transparent 62%),
+    radial-gradient(90% 50% at 50% -10%, rgba(212, 248, 41, 0.07) 0%, transparent 60%),
+    linear-gradient(180deg, #040806 0%, #06100A 46%, #08170E 100%);
+}
+.s-backdrop__beam {
+  position: absolute;
+  top: -12%;
+  width: 95%;
+  height: 92%;
+  opacity: 0.55;
+  will-change: opacity;
+  animation: s-beam 9s ease-in-out infinite alternate;
+}
+.s-backdrop__beam--l {
+  left: -38%;
+  background: conic-gradient(from 148deg at 18% 0%, transparent 0deg, rgba(226, 255, 190, 0.11) 10deg, rgba(226, 255, 190, 0.02) 26deg, transparent 34deg);
+}
+.s-backdrop__beam--r {
+  right: -38%;
+  background: conic-gradient(from 178deg at 82% 0%, transparent 0deg, rgba(226, 255, 190, 0.02) 8deg, rgba(226, 255, 190, 0.11) 24deg, transparent 34deg);
+  animation-delay: -4.5s;
+}
+.s-backdrop__lamp {
+  position: absolute;
+  top: -3px;
+  width: 44px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, #F7FFE0 0%, rgba(230, 255, 170, 0.75) 45%, transparent 100%);
+  box-shadow: 0 0 36px 10px rgba(214, 255, 160, 0.22);
+}
+.s-backdrop__pitch {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: -6%;
+  height: 62%;
+  transform: perspective(520px) rotateX(58deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.75) 45%, transparent 92%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.75) 45%, transparent 92%);
+  background: repeating-linear-gradient(90deg, rgba(46, 160, 92, 0.16) 0 9%, rgba(46, 160, 92, 0.07) 9% 18%);
+}
+.s-backdrop__pitch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s-backdrop__motes {
+  position: absolute;
+  inset: -10% 0;
+  opacity: 0.6;
+  will-change: transform;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(240, 255, 210, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 28% 64%, rgba(240, 255, 210, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 47% 38%, rgba(240, 255, 210, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 66% 12%, rgba(240, 255, 210, 0.7), transparent 60%),
+    radial-gradient(2px 2px at 78% 54%, rgba(240, 255, 210, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 90% 30%, rgba(240, 255, 210, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 8% 82%, rgba(240, 255, 210, 0.4), transparent 60%),
+    radial-gradient(1px 1px at 58% 88%, rgba(240, 255, 210, 0.5), transparent 60%);
+  background-size: 100% 50%;
+  animation: s-motes 26s linear infinite;
+}
+.s-backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 85% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+}
+@keyframes s-beam {
+  from { opacity: 0.35; }
+  to { opacity: 0.8; }
+}
+@keyframes s-motes {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+
+/* --- Surfaces --- */
+.s-card {
+  background: linear-gradient(180deg, rgba(26, 38, 30, 0.78) 0%, rgba(12, 19, 15, 0.9) 100%);
+  border: 1px solid var(--s-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+.s-card-raised {
+  background: linear-gradient(180deg, rgba(36, 52, 41, 0.9) 0%, rgba(18, 27, 21, 0.96) 100%);
+  border: 1px solid var(--s-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+}
+/* Faint mowed-grass stripes for hero panels. */
+.s-stripes {
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 28px, transparent 28px 56px);
+}
+/* Sticky header that fades into the pitch instead of a hard edge. */
+.s-topbar {
+  background: linear-gradient(180deg, rgba(5, 10, 7, 0.98) 0%, rgba(5, 10, 7, 0.94) 78%, rgba(5, 10, 7, 0) 100%);
+}
+
+/* --- Type --- */
+.s-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  line-height: 0.92;
+}
+.s-slant { display: inline-block; transform: skewX(-7deg); }
+.s-gold-text {
+  background: linear-gradient(180deg, #F8E7B4 0%, #D9B266 55%, #A57A32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.s-volt-text {
+  background: linear-gradient(180deg, #F2FF9E 0%, #D4F829 60%, #9FC40C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Buttons --- */
+.s-btn-volt {
+  background: linear-gradient(180deg, #E6FF6A 0%, #D4F829 48%, #BDE314 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 10px 26px -10px rgba(212, 248, 41, 0.6);
+}
+/* A light sweep that crosses a primary action every few seconds. */
+.s-shine { position: relative; overflow: hidden; isolation: isolate; }
+.s-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: s-shine 4.8s var(--s-ease-out) 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes s-shine {
+  0%, 62% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* --- Live dot: a ring that pings outward --- */
+.s-live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+.s-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: s-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes s-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* --- Card presentation --- */
+.s-float { animation: s-float 6s ease-in-out infinite; will-change: transform; }
+@keyframes s-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+/* Recurring foil glint on hero cards (a quiet beat, then one pass). */
+.s-foil-loop {
+  transform: translateX(-120%) skewX(-12deg);
+  animation: s-foil-loop 7s var(--s-ease-out) 1.4s infinite;
+}
+@keyframes s-foil-loop {
+  0%, 70% { transform: translateX(-120%) skewX(-12deg); }
+  100% { transform: translateX(220%) skewX(-12deg); }
+}
+.s-spotlight {
+  background: radial-gradient(closest-side, rgba(212, 248, 41, 0.22), rgba(212, 248, 41, 0.06) 55%, transparent 100%);
+}
+.s-spotlight-gold {
+  background: radial-gradient(closest-side, rgba(238, 215, 156, 0.30), rgba(210, 172, 94, 0.08) 55%, transparent 100%);
+}
+
+/* --- Progress bars with moving pitch stripes --- */
+.s-bar-fill {
+  background-color: var(--s-volt);
+  background-image: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0 6px, transparent 6px 14px);
+  background-size: 28px 100%;
+  animation: s-bar-move 1.4s linear infinite;
+  transform-origin: left center;
+}
+@keyframes s-bar-move {
+  from { background-position: 0 0; }
+  to { background-position: 28px 0; }
+}
+.s-grow-x { animation: s-grow-x 900ms var(--s-ease-out) 250ms both; transform-origin: left center; }
+@keyframes s-grow-x { from { transform: scaleX(0); } to { transform: none; } }
+.s-grow-y { animation: s-grow-y 800ms var(--s-ease-out) both; transform-origin: center bottom; animation-delay: calc(var(--i, 0) * 120ms + 150ms); }
+@keyframes s-grow-y { from { transform: scaleY(0); } to { transform: none; } }
+
+/* --- Pop, bob, spin --- */
+.s-pop { animation: s-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes s-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.s-bob { animation: s-bob 2.6s ease-in-out infinite; }
+@keyframes s-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-4px) rotate(4deg); } }
+.s-spin-once { animation: s-spin-once 700ms var(--s-ease-out) both; }
+@keyframes s-spin-once { from { transform: rotate(-200deg) scale(0.7); } to { transform: none; } }
+.s-ball-bounce { animation: s-ball-bounce 900ms cubic-bezier(0.5, 0, 0.5, 1) infinite alternate; }
+@keyframes s-ball-bounce { from { transform: translateY(-18px) rotate(0deg); } to { transform: translateY(0) rotate(160deg); } }
+.s-ball-shadow { animation: s-ball-shadow 900ms cubic-bezier(0.5, 0, 0.5, 1) infinite alternate; }
+@keyframes s-ball-shadow { from { transform: scaleX(0.55); opacity: 0.25; } to { transform: scaleX(1); opacity: 0.6; } }
+
+/* --- Ticker (landing) --- */
+.s-marquee { display: flex; width: max-content; animation: s-marquee 22s linear infinite; }
+@keyframes s-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* --- Skeleton shimmer --- */
+.s-skel {
+  position: relative;
+  overflow: hidden;
+  background: rgba(214, 255, 226, 0.05);
+}
+.s-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(214, 255, 226, 0.08) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: s-skel 1.3s ease-in-out infinite;
+}
+@keyframes s-skel { to { transform: translateX(100%); } }
+
+/* --- Tab bar --- */
+.s-dock {
+  background: linear-gradient(180deg, rgba(24, 34, 28, 0.96) 0%, rgba(10, 15, 12, 0.98) 100%);
+  border: 1px solid var(--s-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px -8px rgba(0, 0, 0, 0.85);
+}
+.s-dock-ball {
+  background: radial-gradient(120% 120% at 30% 20%, #F0FF8A 0%, #D4F829 45%, #A9D10E 100%);
+  box-shadow: 0 0 0 5px var(--s-ground), 0 10px 28px -6px rgba(212, 248, 41, 0.7), inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+}
+.s-dock-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid rgba(212, 248, 41, 0.55);
+  animation: s-ring 2.8s ease-out infinite;
+}
+@keyframes s-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  70%, 100% { transform: scale(1.55); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-backdrop__beam, .s-backdrop__motes, .s-shine::after, .s-live-dot::after, .s-float, .s-foil-loop,
+  .s-bar-fill, .s-grow-x, .s-grow-y, .s-pop, .s-bob, .s-spin-once, .s-ball-bounce, .s-ball-shadow,
+  .s-marquee, .s-skel::after, .s-dock-ring::before {
+    animation: none !important;
+  }
 }
