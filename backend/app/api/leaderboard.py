@@ -6,8 +6,8 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import case, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
 from app.core.auth import get_current_user
@@ -19,7 +19,7 @@ from app.models.player import User
 router = APIRouter(prefix="/leaderboard", tags=["leaderboard"])
 
 CACHE_TTL_SECONDS = 300
-_leaderboard_cache: dict[tuple[str, str, str], dict] = {}
+_leaderboard_cache: dict[tuple[str, ...], dict] = {}
 
 VALID_CATEGORIES = {"overall", "goals", "assists", "cleanSheets", "xp", "ovr"}
 VALID_TIMEFRAMES = {"weekly", "monthly", "allTime"}
@@ -103,12 +103,21 @@ async def _build_leaderboard(
     start: Optional[datetime] = None,
     end: Optional[datetime] = None,
     use_cache: bool = True,
+    cache_tag: Optional[str] = None,
 ) -> list[dict]:
+    """Rank players by their verified stats.
+
+    The database adds up each player's totals in one grouped query, so a
+    request reads one row per player instead of every stat line ever saved
+    plus its match and player. Results are cached for CACHE_TTL_SECONDS.
+    A custom window is cached only when the caller names it with cache_tag.
+    """
     category = _normalize_category(category)
-    cache_key = (category, timeframe, match_format)
-    now = datetime.utcnow()
     custom_window = start is not None or end is not None
-    if use_cache and start is None and end is None:
+    cache_key = (category, timeframe, match_format) + ((cache_tag,) if cache_tag else ())
+    can_cache = use_cache and (not custom_window or cache_tag is not None)
+    now = datetime.utcnow()
+    if can_cache:
         cached = _leaderboard_cache.get(cache_key)
         if cached and (now - cached["timestamp"]).total_seconds() < CACHE_TTL_SECONDS:
             return cached["data"]
@@ -116,53 +125,52 @@ async def _build_leaderboard(
     if start is None:
         start = _timeframe_start(timeframe)
 
+    clean_sheet = case((MatchStats.cleanSheet == True, 1), else_=0)  # noqa: E712
+    xp = MatchStats.goals * 10 + MatchStats.assists * 7 + clean_sheet * 15
+    completed_at = func.coalesce(Match.completedAt, Match.matchDate)
     stmt = (
-        select(MatchStats)
-        .where(MatchStats.status == "verified")
-        .options(selectinload(MatchStats.user), selectinload(MatchStats.match))
-    )
-    result = await session.execute(stmt)
-    stats_rows = result.scalars().all()
-
-    aggregates: dict[str, dict] = {}
-    users: dict[str, User] = {}
-    for stat in stats_rows:
-        match = stat.match
-        user = stat.user
-        if not match or not user:
-            continue
-        if match_format != "all" and match.format != match_format:
-            continue
-        completed_at = match.completedAt or match.matchDate
-        if isinstance(completed_at, str):
-            try:
-                completed_at = datetime.fromisoformat(completed_at.replace("Z", "+00:00")).replace(tzinfo=None)
-            except Exception:
-                pass
-
-        if start and (not completed_at or completed_at < start):
-            continue
-        if end and (not completed_at or completed_at >= end):
-            continue
-
-        users[user.id] = user
-        bucket = aggregates.setdefault(
-            user.id,
-            {"goals": 0, "assists": 0, "cleanSheets": 0, "xp": 0, "matchesPlayed": 0, "verifiedMatchesCount": 0},
+        select(
+            MatchStats.userId,
+            func.sum(MatchStats.goals),
+            func.sum(MatchStats.assists),
+            func.sum(clean_sheet),
+            func.sum(xp),
+            func.count(MatchStats.id),
         )
-        bucket["goals"] += stat.goals
-        bucket["assists"] += stat.assists
-        bucket["cleanSheets"] += 1 if stat.cleanSheet else 0
-        bucket["xp"] += _xp_from_stat(stat)
-        bucket["matchesPlayed"] += 1
-        bucket["verifiedMatchesCount"] += 1
+        .join(Match, Match.id == MatchStats.matchId)
+        .where(MatchStats.status == "verified")
+        .group_by(MatchStats.userId)
+    )
+    if match_format != "all":
+        stmt = stmt.where(Match.format == match_format)
+    if start:
+        stmt = stmt.where(completed_at >= start)
+    if end:
+        stmt = stmt.where(completed_at < end)
 
-    entries = [_serialize_entry(user, aggregates[user_id], category) for user_id, user in users.items()]
+    totals = (await session.execute(stmt)).all()
+    aggregates: dict[str, dict] = {
+        user_id: {
+            "goals": int(goals or 0),
+            "assists": int(assists or 0),
+            "cleanSheets": int(clean_sheets or 0),
+            "xp": int(xp_total or 0),
+            "matchesPlayed": int(count or 0),
+            "verifiedMatchesCount": int(count or 0),
+        }
+        for user_id, goals, assists, clean_sheets, xp_total, count in totals
+    }
+
+    users: list[User] = []
+    if aggregates:
+        users = list((await session.execute(select(User).where(User.id.in_(list(aggregates))))).scalars().all())
+
+    entries = [_serialize_entry(user, aggregates[user.id], category) for user in users]
     entries.sort(key=lambda item: (_stat_value(item, category), item["OVR"], item["xp"], item["username"] or ""), reverse=True)
     for index, entry in enumerate(entries, start=1):
         entry["rank"] = index
 
-    if use_cache and not custom_window:
+    if can_cache:
         _leaderboard_cache[cache_key] = {"timestamp": now, "data": entries}
     return entries
 
@@ -265,7 +273,7 @@ async def get_my_leaderboard_context(
         format,
         start=previous_start,
         end=previous_end,
-        use_cache=False,
+        cache_tag="previous-week",
     )
     previous_index = next((idx for idx, entry in enumerate(previous_entries) if entry["userId"] == db_user.id), None)
     rank_movement = 0 if previous_index is None else (previous_index + 1) - (my_index + 1)
