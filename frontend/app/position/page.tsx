@@ -134,7 +134,7 @@ export default function PositionPage() {
       <form id="position-form" onSubmit={handleNext} className="space-y-6">
         {/* Pitch: attack at the top, keeper at the bottom. */}
         <Surface className="s-rise overflow-hidden p-3" style={{ "--i": 1 } as React.CSSProperties}>
-          <div className="relative aspect-[4/5] w-full rounded-2xl bg-[#10140C]" role="radiogroup" aria-label="Main position">
+          <div className="relative aspect-[4/5] w-full rounded-2xl bg-[#0f0f12]" role="radiogroup" aria-label="Main position">
             <div className="pointer-events-none absolute inset-3 rounded-lg border border-white/10" aria-hidden="true">
               <div className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
               <div className="absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10" />

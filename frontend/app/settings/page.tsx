@@ -16,7 +16,7 @@ type Row = { icon: LucideIcon; label: string; meta: string; href?: string; onCli
 function RowItem({ icon: Icon, label, meta, href, onClick }: Row) {
   const body = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-line bg-[linear-gradient(160deg,rgba(212,248,41,0.14),rgba(212,248,41,0.03))] text-volt"><Icon size={18} /></span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-line bg-[linear-gradient(160deg,color-mix(in_srgb,var(--s-volt)_14%,transparent),color-mix(in_srgb,var(--s-volt)_3%,transparent))] text-volt"><Icon size={18} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold">{label}</span>
         <span className="block truncate text-[13px] text-ink-3">{meta}</span>
@@ -85,11 +85,11 @@ export default function SettingsPage() {
             <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full border-2 border-white/[0.05]" />
             <div className="relative flex items-center gap-4">
               <div className="relative shrink-0">
-                <span className="block rounded-full bg-[conic-gradient(from_200deg,#D4F829,#EED79C,#1F8A4C,#D4F829)] p-[3px]">
+                <span className="block rounded-full bg-[conic-gradient(from_200deg,rgba(255,255,255,0.9),rgba(255,255,255,0.15),var(--s-volt),rgba(255,255,255,0.9))] p-[3px]">
                   {playerData.avatar ? (
                     <img src={playerData.avatar} alt="" width={72} height={72} className="size-[72px] rounded-full border-2 border-ground object-cover" />
                   ) : (
-                    <span className="grid size-[72px] place-items-center rounded-full border-2 border-ground bg-[linear-gradient(160deg,#24362B,#101912)] text-ink-3"><User size={26} /></span>
+                    <span className="grid size-[72px] place-items-center rounded-full border-2 border-ground bg-[linear-gradient(160deg,#2E2E35,#141417)] text-ink-3"><User size={26} /></span>
                   )}
                 </span>
               </div>
@@ -115,7 +115,7 @@ export default function SettingsPage() {
 
           {groups.map((group, i) => (
             <section key={group.title} className="s-rise" style={{ "--i": i + 1 } as React.CSSProperties}>
-              <h2 className="mb-2 flex items-center gap-2 px-1 text-[12px] font-bold uppercase tracking-[0.18em] text-ink-3"><span aria-hidden="true" className="h-3 w-1 -skew-x-12 rounded-[2px] bg-volt/70" />{group.title}</h2>
+              <h2 className="mb-2 px-1 text-[13px] font-semibold text-ink-3">{group.title}</h2>
               <Surface className="divide-y divide-line overflow-hidden">
                 {group.rows.map((row) => <RowItem key={row.label} {...row} />)}
               </Surface>

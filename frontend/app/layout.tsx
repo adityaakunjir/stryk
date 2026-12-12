@@ -5,7 +5,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import { PlayerProvider } from "@/components/player-context";
 import { RealtimeProvider } from "@/components/realtime-provider";
 import { DraftProvider } from "@/lib/draft-context";
-import { PitchBackdrop } from "@/components/pitch-backdrop";
+import { AmbientBackdrop } from "@/components/ambient-backdrop";
 import { PwaRegister } from "@/components/pwa-register";
 import { DesktopGate } from "@/components/desktop-gate";
 import { DESKTOP_GATE_SCRIPT } from "@/lib/desktop-gate";
@@ -14,7 +14,7 @@ const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--stryk-fo
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", display: "swap", variable: "--stryk-font-bebas" });
 
 export const viewport: Viewport = {
-  themeColor: "#050A07",
+  themeColor: "#060607",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -61,10 +61,10 @@ export default function RootLayout({
           <AuthProvider>
             <PlayerProvider>
               <DraftProvider>
-                <PitchBackdrop />
+                <AmbientBackdrop />
                 {children}
                 <RealtimeProvider />
-                <Toaster theme="dark" position="top-center" offset={16} mobileOffset={{ top: "max(12px, env(safe-area-inset-top))" }} toastOptions={{ style: { background: "#16201A", border: "1px solid rgba(214,255,226,0.16)", color: "#F3F6EF", borderRadius: 18, fontSize: 14 } }} />
+                <Toaster theme="dark" position="top-center" offset={16} mobileOffset={{ top: "max(12px, env(safe-area-inset-top))" }} toastOptions={{ style: { background: "#1B1B1F", border: "1px solid rgba(255,255,255,0.14)", color: "#F5F5F7", borderRadius: 18, fontSize: 14 } }} />
               </DraftProvider>
             </PlayerProvider>
           </AuthProvider>

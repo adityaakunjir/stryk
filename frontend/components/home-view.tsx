@@ -5,14 +5,22 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bell, History, X, UserPlus, ChevronRight, ClipboardCheck,
-  ShieldCheck, Mail, MapPin, Zap, ArrowRight, type LucideIcon,
+  ShieldCheck, Mail, MapPin, Zap, ArrowRight, Trophy, UserSearch, type LucideIcon,
 } from "lucide-react";
+import { BallIcon } from "@/components/ball";
 import { TabBar } from "@/components/tab-bar";
 import { PlayerCardArt } from "@/components/player-card-art";
 import { Button } from "@/components/ui/button";
 import { Surface, SectionHeader } from "@/components/ui/surface";
 import { CountUp, KickoffClock, TiltCard } from "@/components/motion-bits";
 import { kickoffLabel, countdown, type FootballWeek, type WeekGame } from "@/lib/use-football-week";
+
+const HUB: { href: string; title: string; sub: string; icon: LucideIcon | typeof BallIcon; tint: string }[] = [
+  { href: "/matches", title: "Play", sub: "Open games near you", icon: BallIcon, tint: "rgba(10,132,255,0.32)" },
+  { href: "/leaderboards", title: "Ranks", sub: "See where you stand", icon: Trophy, tint: "rgba(255,196,60,0.28)" },
+  { href: "/search", title: "Scout", sub: "Find players to add", icon: UserSearch, tint: "rgba(140,100,255,0.30)" },
+  { href: "/history", title: "History", sub: "Your results and stats", icon: History, tint: "rgba(255,120,70,0.28)" },
+];
 
 export type SquadFriend = { name: string; handle: string; ovr: number; pos: string; avatar: string };
 type Todo = { key: string; href: string; label: string; detail: string; icon: LucideIcon };
@@ -105,10 +113,10 @@ export function HomeView({
         <header className="s-topbar sticky top-0 z-30 flex items-center justify-between px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
           <img src="/stryk-wordmark.webp" alt="STRYK" width={134} height={16} className="h-4 w-auto" />
           <div className="flex items-center gap-1">
-            <Link href="/history" aria-label="Match history" className="s-press grid size-11 place-items-center rounded-full border border-line bg-white/[0.04] text-ink-2 hover:text-ink">
+            <Link href="/history" aria-label="Match history" className="s-press grid size-11 place-items-center rounded-full s-glass-btn text-ink-2 hover:text-ink">
               <History size={22} strokeWidth={1.8} />
             </Link>
-            <Link href="/notifications" aria-label={todos.length ? `Notifications, ${todos.length} new` : "Notifications"} className="s-press relative grid size-11 place-items-center rounded-full border border-line bg-white/[0.04] text-ink-2 hover:text-ink">
+            <Link href="/notifications" aria-label={todos.length ? `Notifications, ${todos.length} new` : "Notifications"} className="s-press relative grid size-11 place-items-center rounded-full s-glass-btn text-ink-2 hover:text-ink">
               <Bell size={22} strokeWidth={1.8} />
               {todos.length > 0 && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-volt text-volt ring-2 ring-ground"><span className="s-live-dot absolute inset-0 size-full" /></span>}
             </Link>
@@ -118,13 +126,13 @@ export function HomeView({
         <div className="space-y-7 px-4 pt-2">
           {/* Greeting */}
           <div className="s-rise" style={stagger(0)}>
-            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-volt">
-              {next && kickoffLabel(next.date).days === 0 ? <span className="s-live-dot" aria-hidden="true" /> : <span aria-hidden="true" className="h-0.5 w-4 bg-volt" />}
+            <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-volt">
+              {next && kickoffLabel(next.date).days === 0 ? <span className="s-live-dot" aria-hidden="true" /> : null}
               {next && kickoffLabel(next.date).days === 0 ? "Matchday" : (now ?? new Date()).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })}
             </p>
             <h1 className="mt-2 text-balance">
               <span className="block text-[15px] font-medium text-ink-2">{greetingFor((now ?? new Date()).getHours())},</span>
-              <span className="s-display s-slant mt-0.5 block break-words text-[54px] text-ink">{firstName}</span>
+              <span className="s-display mt-1 block break-words text-[46px] text-ink">{firstName}</span>
             </h1>
             <p className="mt-2 h-5 text-[14px] text-ink-2">{subline}</p>
           </div>
@@ -140,9 +148,9 @@ export function HomeView({
               </Link>
               {friends.map((f) => (
                 <Link key={f.handle} href={`/player/${f.handle}`} className="s-press flex w-[68px] shrink-0 snap-start flex-col items-center gap-1.5">
-                  <span className="relative rounded-full bg-[conic-gradient(from_200deg,#D4F829,#EED79C,#1F8A4C,#D4F829)] p-[2px]">
+                  <span className="relative rounded-full bg-[conic-gradient(from_200deg,rgba(255,255,255,0.9),rgba(255,255,255,0.15),var(--s-volt),rgba(255,255,255,0.9))] p-[2px]">
                     <img src={f.avatar} alt="" width={64} height={64} loading="lazy" className="size-[60px] rounded-full border-2 border-ground object-cover" />
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-gold/50 bg-[linear-gradient(180deg,#2B2414,#15110A)] px-1.5 font-display text-[12px] leading-4 text-gold-soft tabular-nums">{f.ovr}</span>
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-gold/50 bg-[linear-gradient(180deg,#2B2414,#15110A)] px-1.5 text-[11px] font-bold leading-4 text-gold-soft tabular-nums">{f.ovr}</span>
                   </span>
                   <span className="w-full truncate text-center text-[12px] text-ink-2">{f.name.split(" ")[0]}</span>
                 </Link>
@@ -168,7 +176,7 @@ export function HomeView({
               </button>
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className={`inline-flex h-6 w-fit items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] ${TIER_STYLE[tierFor(level)]}`}>{tierFor(level)} card</span>
-                <h2 className="mt-2 break-words font-display text-[30px] uppercase leading-[0.95] text-ink">{name}</h2>
+                <h2 className="s-display mt-2 break-words text-[24px] text-ink">{name}</h2>
                 <p className="mt-1 text-[13px] text-ink-2">{position} · {playStyle}</p>
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <HeroStat value={rating} label="OVR" accent />
@@ -182,7 +190,7 @@ export function HomeView({
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-black/40 ring-1 ring-inset ring-white/[0.06]" role="progressbar" aria-label="XP to next level" aria-valuemin={0} aria-valuemax={XP_PER_LEVEL} aria-valuenow={xpInto}>
                     <div className="h-full rounded-full transition-[width] duration-700 ease-snap" style={{ width: `${(xpInto / XP_PER_LEVEL) * 100}%` }}>
-                      <div className="s-bar-fill s-grow-x h-full rounded-full shadow-[0_0_12px_rgba(212,248,41,0.6)]" />
+                      <div className="s-bar-fill s-grow-x h-full rounded-full shadow-[0_0_12px_color-mix(in_srgb,var(--s-volt)_60%,transparent)]" />
                     </div>
                   </div>
                 </div>
@@ -195,14 +203,27 @@ export function HomeView({
             )}
           </Surface>
 
+          {/* Hub tiles, like a game's main menu */}
+          <nav aria-label="Quick actions" className="s-rise grid grid-cols-2 gap-3" style={stagger(3)}>
+            {HUB.map(({ href, title, sub, icon: Icon, tint }, i) => (
+              <Link key={href} href={href} className="s-press s-card group relative h-[116px] overflow-hidden rounded-[26px] p-4 transition-transform duration-200 ease-snap active:scale-[0.97]" style={{ "--i": i } as CSSProperties}>
+                <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full" style={{ background: `radial-gradient(closest-side, ${tint}, transparent)` }} />
+                <span aria-hidden="true" className="pointer-events-none absolute -bottom-4 -right-3 text-white/[0.07]"><Icon size={86} strokeWidth={1.4} /></span>
+                <span className="relative grid size-9 place-items-center rounded-full s-glass-btn text-ink"><Icon size={18} strokeWidth={1.9} /></span>
+                <span className="relative mt-3 block text-[16px] font-bold tracking-[-0.01em] text-ink">{title}</span>
+                <span className="relative block truncate text-[12px] text-ink-3">{sub}</span>
+              </Link>
+            ))}
+          </nav>
+
           {/* Needs you */}
           {todos.length > 0 && (
-            <section className="s-rise" style={stagger(3)}>
+            <section className="s-rise" style={stagger(4)}>
               <SectionHeader title="Needs you" count={todos.length} />
               <Surface className="divide-y divide-line overflow-hidden">
                 {todos.map(({ key, href, icon: Icon, label, detail }) => (
                   <Link key={key} href={href} className="s-press flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-white/[0.03]">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-volt/25 bg-volt/[0.1] text-volt"><Icon size={18} /></span>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full s-glass-btn text-volt"><Icon size={18} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold text-ink">{label}</span>
                       <span className="block truncate text-[13px] text-ink-3">{detail}</span>
@@ -350,7 +371,7 @@ function NextGameCard({ game }: { game: WeekGame }) {
         </span>
         <span className="rounded-full border border-volt-ink/20 px-2.5 py-0.5 text-[12px] font-bold">{game.format}</span>
       </div>
-      <p className="s-display relative mt-4 text-[46px]">{k.day} · {k.time}</p>
+      <p className="s-display relative mt-4 text-[36px]">{k.day} · {k.time}</p>
       {soon ? (
         <p className="relative mt-1 text-[13px] font-bold uppercase tracking-[0.14em] opacity-70">
           Countdown <KickoffClock iso={game.date} className="font-display text-[18px] tracking-[0.06em] opacity-100" />
@@ -383,7 +404,7 @@ function GameRow({ game, mine }: { game: WeekGame; mine?: boolean }) {
       {mine ? (
         <ChevronRight size={18} className="shrink-0 text-ink-3" />
       ) : (
-        <span className={tight ? "shrink-0 rounded-full bg-volt px-2.5 py-1 text-[12px] font-bold text-volt-ink tabular-nums shadow-[0_4px_14px_-4px_rgba(212,248,41,0.7)]" : "shrink-0 rounded-full border border-line bg-white/[0.05] px-2.5 py-1 text-[12px] font-semibold text-ink-2 tabular-nums"}>
+        <span className={tight ? "shrink-0 rounded-full bg-volt px-2.5 py-1 text-[12px] font-bold text-volt-ink tabular-nums shadow-[0_4px_14px_-4px_color-mix(in_srgb,var(--s-volt)_70%,transparent)]" : "shrink-0 rounded-full border border-line bg-white/[0.05] px-2.5 py-1 text-[12px] font-semibold text-ink-2 tabular-nums"}>
           {game.spotsLeft} left
         </span>
       )}

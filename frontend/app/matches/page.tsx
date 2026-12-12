@@ -374,7 +374,7 @@ export default function MatchesPage() {
                       <span className="py-1 font-display text-[26px] leading-none tabular-nums">{k ? k.dayOfMonth : "–"}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-display text-[22px] uppercase leading-tight tracking-[0.02em]">{match.title || "Untitled game"}</span>
+                      <span className="block truncate text-[17px] font-bold leading-tight tracking-[-0.01em]">{match.title || "Untitled game"}</span>
                       <span className="block truncate text-[13px] text-ink-3">{k ? `${k.days <= 1 && k.days >= 0 ? `${k.day} · ` : ""}${k.time}` : "Time TBD"} · {match.location || "Location TBD"}</span>
                     </span>
                     {isJoined ? (
@@ -400,7 +400,7 @@ export default function MatchesPage() {
                           <span className="flex items-center gap-2">
                             <span className="flex -space-x-2" aria-hidden="true">
                               {(match.participants || []).slice(0, 4).map((p: { userId?: string; username?: string; avatarUrl?: string }, pi: number) => (
-                                <span key={p.userId ?? pi} className="grid size-6 place-items-center rounded-full border-2 border-[#101812] bg-[linear-gradient(160deg,#2C4433,#15211A)] text-[10px] font-bold text-ink-2">
+                                <span key={p.userId ?? pi} className="grid size-6 place-items-center rounded-full border-2 border-[#121215] bg-[linear-gradient(160deg,#34343C,#1A1A1F)] text-[10px] font-bold text-ink-2">
                                   {(p.username || "?").charAt(0).toUpperCase()}
                                 </span>
                               ))}
@@ -418,7 +418,7 @@ export default function MatchesPage() {
                               className={cn(
                                 "size-[10px] rounded-full",
                                 si < currentPlayers
-                                  ? cn("s-pop", isFull ? "bg-live" : "bg-volt shadow-[0_0_8px_rgba(212,248,41,0.55)]")
+                                  ? cn("s-pop", isFull ? "bg-live" : "bg-volt shadow-[0_0_8px_color-mix(in_srgb,var(--s-volt)_55%,transparent)]")
                                   : "border border-dashed border-white/25",
                               )}
                               style={si < currentPlayers ? ({ "--i": si * 0.4 } as React.CSSProperties) : undefined}

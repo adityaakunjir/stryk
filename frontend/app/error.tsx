@@ -15,7 +15,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <span className="grid size-16 place-items-center rounded-full bg-live/10 text-live">
           <TriangleAlert size={28} />
         </span>
-        <h1 className="s-display mt-5 text-[30px] uppercase">Something went wrong</h1>
+        <h1 className="s-display mt-5 text-[26px]">Something went wrong</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-2">Your card and games are safe. Try again, and if it keeps happening, head back home.</p>
         {error?.digest ? <p className="mt-2 font-mono text-[11px] text-ink-3">Error {error.digest}</p> : null}
         <button onClick={reset} className="s-press mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-volt text-[15px] font-semibold text-volt-ink">

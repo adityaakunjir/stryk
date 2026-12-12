@@ -171,7 +171,7 @@ function PhoneMock() {
           <div className="absolute left-1/2 top-3 h-[26px] w-[92px] -translate-x-1/2 rounded-full bg-black" />
           <div className="absolute left-6 top-14 h-[15px] aspect-[1400/167] bg-[url(/stryk-wordmark.webp)] bg-contain bg-no-repeat" />
           <div className="absolute inset-x-5 bottom-7 space-y-2.5">
-            <div className="flex h-12 items-center justify-center rounded-full bg-[#D4F829] font-display text-xl tracking-wide text-[#111]">JOIN STRYK</div>
+            <div className="flex h-12 items-center justify-center rounded-full bg-volt font-display text-xl tracking-wide text-[#111]">JOIN STRYK</div>
             <div className="flex h-12 items-center justify-center rounded-full border border-white/25 bg-black/30 font-display text-xl tracking-wide text-white backdrop-blur-sm">SIGN IN</div>
           </div>
         </div>
@@ -225,7 +225,7 @@ function DesktopGateScreen({ active, pathname }: { active: boolean; pathname: st
                 <p className="font-display text-[28px] leading-none tracking-wide text-[#F4EEDF]">Scan to open</p>
                 <p className="mt-2 text-[13px] text-[#EFE8D6]/55">Point your phone camera at the code.</p>
                 <p className="mt-4 inline-flex max-w-[300px] items-center gap-2 truncate rounded-full border border-[#C9A45C]/25 bg-white/[0.03] px-3.5 py-1.5 text-[12px] text-[#EFE8D6]/70">
-                  <span className="size-1.5 shrink-0 rounded-full bg-[#D4F829]" />
+                  <span className="size-1.5 shrink-0 rounded-full bg-volt" />
                   <span className="truncate">{shownUrl}</span>
                 </p>
               </div>

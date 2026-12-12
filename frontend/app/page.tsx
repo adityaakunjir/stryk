@@ -49,8 +49,8 @@ export default function Landing() {
             <span className="mx-auto mt-2 block h-3 w-3/4 rounded-[50%] bg-black/70 blur-[4px]" />
           </div>
           <h1 className="s-rise mt-6 text-center" style={{ "--i": 2 } as React.CSSProperties}>
-            <span className="s-display s-slant block text-[50px]">Your football,</span>
-            <span className="s-display s-slant s-volt-text block text-[50px]">on one card.</span>
+            <span className="s-display block text-[44px]">Your football,</span>
+            <span className="s-display block text-[44px] text-ink-3">on one card.</span>
           </h1>
           <p className="s-rise mt-3 max-w-[300px] text-center text-[15px] leading-relaxed text-ink-2" style={{ "--i": 3 } as React.CSSProperties}>
             Find games near you, track every goal and assist, and watch your rating grow.

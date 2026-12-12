@@ -41,7 +41,7 @@ export function OnboardingShell({
             <ol className="flex flex-1 gap-1.5" aria-label={`Step ${step} of ${STEPS.length}`}>
               {STEPS.map((label, i) => (
                 <li key={label} className="flex-1">
-                  <span className={cn("block h-1 rounded-full transition-colors", i < step ? "bg-volt shadow-[0_0_10px_rgba(212,248,41,0.55)]" : "bg-white/10")} />
+                  <span className={cn("block h-1 rounded-full transition-colors", i < step ? "bg-volt shadow-[0_0_10px_color-mix(in_srgb,var(--s-volt)_55%,transparent)]" : "bg-white/10")} />
                   <span className={cn("mt-1.5 block text-[11px] font-semibold", i + 1 === step ? "text-ink" : "text-ink-3")}>{label}</span>
                 </li>
               ))}
@@ -52,13 +52,13 @@ export function OnboardingShell({
 
         <div className="flex-1 px-4 pb-6">
           <div className="s-rise pb-5 pt-4">
-            <h1 className="s-display s-slant text-[36px] leading-[0.95]">{title}</h1>
+            <h1 className="s-display text-[30px]">{title}</h1>
             {subtitle ? <p className="mt-1.5 text-[15px] leading-relaxed text-ink-3">{subtitle}</p> : null}
           </div>
           {children}
         </div>
 
-        <div className="sticky bottom-0 z-30 border-t border-line bg-[linear-gradient(0deg,rgba(5,10,7,0.98)_70%,rgba(5,10,7,0.9))] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">{footer}</div>
+        <div className="sticky bottom-0 z-30 border-t border-line bg-[linear-gradient(0deg,rgba(6,6,7,0.98)_70%,rgba(6,6,7,0.9))] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">{footer}</div>
       </div>
     </main>
   );

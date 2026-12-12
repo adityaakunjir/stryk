@@ -85,7 +85,7 @@ export function ImageCropper({ src, onCropComplete, onCancel }: ImageCropperProp
             value={scale}
             aria-label="Zoom"
             onChange={(e) => setScale(parseFloat(e.target.value))}
-            className="h-11 flex-1 cursor-pointer accent-[#D4F829]"
+            className="h-11 flex-1 cursor-pointer accent-volt"
           />
           <ZoomIn size={20} className="shrink-0 text-ink-3" aria-hidden="true" />
         </div>

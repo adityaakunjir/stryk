@@ -62,12 +62,12 @@ function TeamChip({ label, value, tone }: { label: string; value: number; tone: 
   const active = tone === "lime";
   return (
     <div className="rounded-[1.25rem] border border-white/5 glass-panel px-3 py-2 shadow-inner">
-      <div className={`text-[9px] font-black uppercase tracking-widest truncate ${active ? "text-[#D4F829]" : "text-[#8A6A28]"}`}>
+      <div className={`text-[9px] font-black uppercase tracking-widest truncate ${active ? "text-volt" : "text-[#8A6A28]"}`}>
         {label}
       </div>
       <div className="mt-1 flex items-center justify-between">
         <span className="font-display text-[22px] font-black italic leading-none text-white">{value}</span>
-        <span className={`size-2 rounded-full ${active ? "bg-[#D4F829] shadow-[0_0_10px_rgba(212,248,41,0.8)]" : "bg-[#A28B52]"}`} />
+        <span className={`size-2 rounded-full ${active ? "bg-volt shadow-[0_0_10px_color-mix(in_srgb,var(--s-volt)_80%,transparent)]" : "bg-[#A28B52]"}`} />
       </div>
     </div>
   );
@@ -260,7 +260,7 @@ const DraggablePlayerToken = React.memo(function DraggablePlayerToken({
       <div 
         className={`absolute inset-0 opacity-90 ${
           state.team === "A" ? "bg-gradient-to-br from-white/40 via-white/15 to-white/5" 
-                             : "bg-gradient-to-br from-[#EAF7AF]/40 via-[#A28B52]/25 to-[#D4F829]/30"
+                             : "bg-gradient-to-br from-[#EAF7AF]/40 via-[#A28B52]/25 to-volt/30"
         }`}
         style={{ clipPath: clipPathShape }}
       />
@@ -281,13 +281,13 @@ const DraggablePlayerToken = React.memo(function DraggablePlayerToken({
            <span className={`font-black text-[11px] md:text-[13px] leading-none tracking-tighter ${state.team === "A" ? "text-slate-900 drop-shadow-none" : "text-white drop-shadow-md"}`}>
               {player.overall}
            </span>
-           <span className={`font-black uppercase text-[6px] md:text-[7px] leading-none mt-[1px] ${state.x !== null ? "block" : "hidden"} ${state.team === "A" ? "text-slate-700 drop-shadow-none" : "text-[#D4F829]"}`}>
+           <span className={`font-black uppercase text-[6px] md:text-[7px] leading-none mt-[1px] ${state.x !== null ? "block" : "hidden"} ${state.team === "A" ? "text-slate-700 drop-shadow-none" : "text-volt"}`}>
               {label}
            </span>
         </div>
         
         {/* Avatar */}
-        <div className={`relative ml-auto mr-1 md:mr-1.5 mt-1 md:mt-1.5 overflow-hidden rounded-full border shadow-sm pointer-events-none ${avatarClass} ${state.team === "A" ? "border-slate-300 bg-black/5" : "border-[#D4F829]/40 glass-panel"}`}>
+        <div className={`relative ml-auto mr-1 md:mr-1.5 mt-1 md:mt-1.5 overflow-hidden rounded-full border shadow-sm pointer-events-none ${avatarClass} ${state.team === "A" ? "border-slate-300 bg-black/5" : "border-volt/40 glass-panel"}`}>
           {player.avatarUrl ? (
             <Image src={player.avatarUrl} alt={player.username} fill className="object-cover rounded-full pointer-events-none" sizes="44px" />
           ) : (
@@ -299,7 +299,7 @@ const DraggablePlayerToken = React.memo(function DraggablePlayerToken({
         </div>
         
         {/* Separator */}
-        <div className={`w-[70%] h-[1px] mt-1.5 md:mt-2 ${state.team === "A" ? "bg-gradient-to-r from-transparent via-white/20 to-transparent" : "bg-gradient-to-r from-transparent via-[#D4F829]/50 to-transparent"}`} />
+        <div className={`w-[70%] h-[1px] mt-1.5 md:mt-2 ${state.team === "A" ? "bg-gradient-to-r from-transparent via-white/20 to-transparent" : "bg-gradient-to-r from-transparent via-volt/50 to-transparent"}`} />
         
         {/* Name */}
         <div
@@ -328,8 +328,8 @@ const DraggablePlayerToken = React.memo(function DraggablePlayerToken({
           >
             <div className={`flex items-center justify-center w-4 h-4 md:w-5 md:h-5 rounded-full border shadow-md transition-all ${
               state.team === "A" 
-                ? "bg-slate-100 border-slate-300 hover:bg-[#D4F829] hover:border-[#D4F829]" 
-                : "bg-black border-white/20 hover:bg-[#D4F829] hover:border-[#D4F829]"
+                ? "bg-slate-100 border-slate-300 hover:bg-volt hover:border-volt" 
+                : "bg-black border-white/20 hover:bg-volt hover:border-volt"
             }`}>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={state.team === "A" ? "text-slate-600 group-hover/swap:text-white" : "text-white/80 group-hover/swap:text-white"}>
                 <path d="M8 3 4 7l4 4"/>
@@ -360,13 +360,13 @@ function TokenOverlay({ player, state, draggedPos, isLargeSquad = false, matchFo
 
   return (
     <div
-      style={{ filter: "drop-shadow(0px 12px 24px rgba(212,248,41,0.25)) drop-shadow(0px 8px 12px rgba(0,0,0,0.6))" }}
+      style={{ filter: "drop-shadow(0px 12px 24px color-mix(in_srgb,var(--s-volt)_25%,transparent)) drop-shadow(0px 8px 12px rgba(0,0,0,0.6))" }}
       className={`relative flex flex-col items-center justify-start shrink-0 scale-110 z-[100] opacity-95 ${wrapperClass}`}
     >
       <div 
         className={`absolute inset-0 opacity-90 transition-opacity ${
           state.team === "A" ? "bg-gradient-to-br from-white/40 via-white/15 to-white/5" 
-                             : "bg-gradient-to-br from-[#EAF7AF]/40 via-[#A28B52]/25 to-[#D4F829]/30"
+                             : "bg-gradient-to-br from-[#EAF7AF]/40 via-[#A28B52]/25 to-volt/30"
         }`}
         style={{ clipPath: clipPathShape }}
       />
@@ -383,12 +383,12 @@ function TokenOverlay({ player, state, draggedPos, isLargeSquad = false, matchFo
            <span className={`font-black text-[11px] md:text-[13px] leading-none tracking-tighter ${state.team === "A" ? "text-slate-900 drop-shadow-none" : "text-white drop-shadow-md"}`}>
               {player.overall}
            </span>
-           <span className={`font-black uppercase text-[6px] md:text-[7px] leading-none mt-[1px] ${state.x !== null ? "block" : "hidden"} ${state.team === "A" ? "text-slate-700 drop-shadow-none" : "text-[#D4F829]"}`}>
+           <span className={`font-black uppercase text-[6px] md:text-[7px] leading-none mt-[1px] ${state.x !== null ? "block" : "hidden"} ${state.team === "A" ? "text-slate-700 drop-shadow-none" : "text-volt"}`}>
               {label}
            </span>
         </div>
         
-        <div className={`relative ml-auto mr-1 md:mr-1.5 mt-1 md:mt-1.5 overflow-hidden rounded-full border shadow-sm ${avatarClass} ${state.team === "A" ? "border-slate-300 bg-black/5" : "border-[#D4F829]/40 glass-panel"}`}>
+        <div className={`relative ml-auto mr-1 md:mr-1.5 mt-1 md:mt-1.5 overflow-hidden rounded-full border shadow-sm ${avatarClass} ${state.team === "A" ? "border-slate-300 bg-black/5" : "border-volt/40 glass-panel"}`}>
           {player.avatarUrl ? (
             <Image src={player.avatarUrl} alt={player.username} fill className="object-cover rounded-full" sizes="44px" />
           ) : (
@@ -399,7 +399,7 @@ function TokenOverlay({ player, state, draggedPos, isLargeSquad = false, matchFo
           <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent" />
         </div>
         
-        <div className={`w-[70%] h-[1px] mt-1.5 md:mt-2 ${state.team === "A" ? "bg-gradient-to-r from-transparent via-white/20 to-transparent" : "bg-gradient-to-r from-transparent via-[#D4F829]/50 to-transparent"}`} />
+        <div className={`w-[70%] h-[1px] mt-1.5 md:mt-2 ${state.team === "A" ? "bg-gradient-to-r from-transparent via-white/20 to-transparent" : "bg-gradient-to-r from-transparent via-volt/50 to-transparent"}`} />
         
         <div className="relative mt-1 flex flex-col items-center px-0.5 w-full">
           <span className={`truncate text-center font-black tracking-tight ${state.team === "A" ? "text-slate-800 drop-shadow-none" : "text-white drop-shadow-md"} ${nameClass}`}>
@@ -850,7 +850,7 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
         <TeamChip label={localTeamBName} value={statsB.count} tone="lime" />
       </div>
 
-      <div className={`w-full flex flex-col relative bg-[#080a08] rounded-[1.75rem] overflow-visible shadow-[0_16px_42px_rgba(0,0,0,0.42)] select-none ${pitchHeightClass} border border-[#D4F829]/15`}>
+      <div className={`w-full flex flex-col relative bg-[#080a08] rounded-[1.75rem] overflow-visible shadow-[0_16px_42px_rgba(0,0,0,0.42)] select-none ${pitchHeightClass} border border-volt/15`}>
       <div className="pointer-events-none absolute inset-0 rounded-[1.75rem] overflow-hidden bg-[linear-gradient(180deg,rgba(255,255,255,0.035),transparent_30%)]" />
       
       {/* Top Header */}
@@ -859,7 +859,7 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
           <div className="min-w-0">
             <div className="font-display text-[20px] italic uppercase leading-none tracking-wide text-white flex items-center gap-2">
               Squad Tactics
-              {isSaving && <Loader2 className="animate-spin text-[#D4F829]" size={14} />}
+              {isSaving && <Loader2 className="animate-spin text-volt" size={14} />}
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-[8px] font-black uppercase tracking-[0.22em] text-[#A28B52]">
               <Grip size={11} />
@@ -926,11 +926,11 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
                     onChange={(e) => setLocalTeamBName(e.target.value)}
                     onBlur={() => handleSaveTeamName("B")}
                     onKeyDown={(e) => e.key === "Enter" && handleSaveTeamName("B")}
-                    className="glass-panel0 border border-[#D4F829]/50 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] rounded px-1 w-24 outline-none"
+                    className="glass-panel0 border border-volt/50 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] rounded px-1 w-24 outline-none"
                   />
                 ) : (
                   <span 
-                    className="group flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] cursor-pointer hover:text-[#D4F829] transition"
+                    className="group flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] cursor-pointer hover:text-volt transition"
                     onClick={() => setIsEditingB(true)}
                     title="Click to edit team name"
                   >
@@ -960,11 +960,11 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
                     onChange={(e) => setLocalTeamAName(e.target.value)}
                     onBlur={() => handleSaveTeamName("A")}
                     onKeyDown={(e) => e.key === "Enter" && handleSaveTeamName("A")}
-                    className="glass-panel0 border border-[#D4F829]/50 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] rounded px-1 w-24 outline-none"
+                    className="glass-panel0 border border-volt/50 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] rounded px-1 w-24 outline-none"
                   />
                 ) : (
                   <span 
-                    className="group flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] cursor-pointer hover:text-[#D4F829] transition"
+                    className="group flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-[#E5DCC5] cursor-pointer hover:text-volt transition"
                     onClick={() => setIsEditingA(true)}
                     title="Click to edit team name"
                   >
@@ -982,7 +982,7 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
             </div>
 
             <div className="pointer-events-none absolute left-1/2 top-1/2 z-[1] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/10 bg-black/14 px-3 py-1 text-[8px] font-black uppercase tracking-[0.24em] text-white/45 backdrop-blur-[2px]">
-              <Sparkles size={10} className="text-[#D4F829]/60" />
+              <Sparkles size={10} className="text-volt/60" />
               tactical view
             </div>
 
@@ -1008,16 +1008,16 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
             })}
           </div>
 
-          <div ref={sidebarRef} className={`relative z-20 shrink-0 border-t border-[#D4F829]/15 bg-[#0d0f0d]/98 transition-[height] duration-300 ${benchOpen ? "h-[132px]" : "h-[46px]"}`}>
+          <div ref={sidebarRef} className={`relative z-20 shrink-0 border-t border-volt/15 bg-[#0d0f0d]/98 transition-[height] duration-300 ${benchOpen ? "h-[132px]" : "h-[46px]"}`}>
             <button
               type="button"
               onClick={() => setBenchOpen((open) => !open)}
               className="flex h-[46px] w-full items-center justify-between px-4 text-left"
             >
               <span className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.22em] text-white">
-                <Users size={13} className="text-[#D4F829]" />
+                <Users size={13} className="text-volt" />
                 Free Pool
-                <span className="rounded-full bg-[#D4F829] px-2 py-0.5 text-[8px] text-white">{benchPlayers.length}</span>
+                <span className="rounded-full bg-volt px-2 py-0.5 text-[8px] text-white">{benchPlayers.length}</span>
               </span>
               <span className="flex items-center gap-2 text-[8px] font-black uppercase tracking-widest text-white/35">
                 Drag onto pitch
@@ -1073,7 +1073,7 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
               placeholder="e.g. CMF"
               autoFocus
               onKeyDown={e => e.key === 'Enter' && saveLabelEdit()}
-              className="w-full bg-[#111] border border-white/20 rounded-lg px-3 py-2 text-center font-bold text-white uppercase tracking-wider outline-none focus:border-[#D4F829] transition"
+              className="w-full bg-[#111] border border-white/20 rounded-lg px-3 py-2 text-center font-bold text-white uppercase tracking-wider outline-none focus:border-volt transition"
             />
             <div className="flex gap-2 w-full mt-4">
               <button 
@@ -1098,7 +1098,7 @@ export const InlineTeamBuilder = React.memo(function InlineTeamBuilder({
               </button>
               <button 
                 onClick={saveLabelEdit}
-                className="flex-1 py-2 bg-[#D4F829] hover:bg-[#c3e626] text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition shadow-lg flex items-center justify-center gap-1"
+                className="flex-1 py-2 bg-volt hover:brightness-95 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition shadow-lg flex items-center justify-center gap-1"
               >
                 <Check size={12} /> Save
               </button>

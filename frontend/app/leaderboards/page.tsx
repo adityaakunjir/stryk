@@ -126,7 +126,7 @@ export default function LeaderboardsPage() {
                 className={cn("relative shrink-0 pb-2.5 pt-1 text-[14px] font-semibold transition-colors", category === tab.id ? "text-ink" : "text-ink-3 hover:text-ink-2")}
               >
                 {tab.label}
-                {category === tab.id && <span className="s-pop absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-volt shadow-[0_0_10px_rgba(212,248,41,0.8)]" />}
+                {category === tab.id && <span className="s-pop absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-volt shadow-[0_0_10px_color-mix(in_srgb,var(--s-volt)_80%,transparent)]" />}
               </button>
             ))}
           </div>
@@ -233,7 +233,7 @@ function PodiumPlayer({ player, category, place, current }: { player: Leaderboar
 
 function RankRow({ player, category, current, index }: { player: LeaderboardEntry; category: Category; current: boolean; index: number }) {
   return (
-    <div className={cn("s-rise flex min-h-16 items-center gap-3 px-4 py-2.5", current && "bg-volt/[0.08] shadow-[inset_3px_0_0_#D4F829]")} style={{ "--i": Math.min(index, 10) } as React.CSSProperties}>
+    <div className={cn("s-rise flex min-h-16 items-center gap-3 px-4 py-2.5", current && "bg-volt/[0.08] shadow-[inset_3px_0_0_var(--s-volt)]")} style={{ "--i": Math.min(index, 10) } as React.CSSProperties}>
       <span className={cn("w-7 shrink-0 font-display text-[20px] leading-none tabular-nums", current ? "text-volt" : "text-ink-3")}>{player.rank}</span>
       <img src={avatarFor(player)} alt="" width={40} height={40} loading="lazy" className={cn("size-10 shrink-0 rounded-full border-2 object-cover", TIER_RING[tierKey(player.cardFrame)])} />
       <div className="min-w-0 flex-1">
@@ -253,7 +253,7 @@ function MyRankStrip({ me, category }: { me: MeResponse | null; category: Catego
   const ranked = Boolean(me?.myRank && me?.me);
   return (
     <div className="fixed inset-x-0 bottom-[calc(78px+max(10px,env(safe-area-inset-bottom)))] z-40 mx-auto w-full max-w-md px-4 pb-2">
-      <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-volt/30 bg-[linear-gradient(180deg,#1E2B22,#111A14)] px-4 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.07)]">
+      <div className="flex min-h-16 items-center gap-3 s-glass rounded-[22px] px-4 py-2.5">
         {ranked && me ? (
           <>
             <span className="s-display s-volt-text text-[28px] tabular-nums">#{me.myRank}</span>

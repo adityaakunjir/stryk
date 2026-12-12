@@ -817,7 +817,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
           <div className="text-[10px] tracking-[0.2em] font-black uppercase text-gold mb-1">
             MATCH LOBBY
           </div>
-          <h1 className="s-display s-slant uppercase text-[40px] text-white leading-[0.95]">
+          <h1 className="s-display text-[32px] text-white">
             {match.title}
           </h1>
         </div>
@@ -825,8 +825,8 @@ export default function MatchDetailsPage({ params }: PageProps) {
         {/* Match Summary Card */}
         <div className="relative overflow-hidden rounded-[2rem] s-card s-stripes p-5 mb-4 shrink-0 z-10">
           <div className="flex items-center justify-between gap-3 mb-3">
-            <span className="text-[10px] font-black tracking-widest text-[#D4F829] bg-[#D4F829]/10 px-3 py-1 rounded-full uppercase flex items-center gap-1.5 border border-[#D4F829]/10">
-              <span className="s-live-dot size-1.5 rounded-full bg-[#D4F829]" />
+            <span className="text-[10px] font-black tracking-widest text-volt bg-volt/10 px-3 py-1 rounded-full uppercase flex items-center gap-1.5 border border-volt/10">
+              <span className="s-live-dot size-1.5 rounded-full bg-volt" />
               {statusLabel}
             </span>
             <span className="text-[10px] font-black tracking-widest text-gold bg-gold/10 px-3 py-1 rounded-full uppercase border border-gold/10">
@@ -864,7 +864,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                 className={`flex-1 h-12 rounded-[1.25rem] font-black tracking-[0.15em] uppercase flex items-center justify-center gap-2 transition duration-200 text-[11px] ${
                   actionLoading || playerFill >= 100
                     ? "bg-white/5 text-white/20 border border-white/5 pointer-events-none"
-                    : "bg-[#D4F829] text-[#151515] hover:bg-[#cbf026] shadow-[0_8px_20px_rgba(212,248,41,0.25)]"
+                    : "bg-volt text-[#151515] hover:brightness-95 shadow-[0_8px_20px_color-mix(in_srgb,var(--s-volt)_25%,transparent)]"
                 }`}
               >
                 Join Match
@@ -881,7 +881,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                         className={`flex-[2] h-12 rounded-[1.25rem] font-black tracking-[0.15em] uppercase flex items-center justify-center gap-2 transition duration-200 text-[11px] ${
                           actionLoading
                             ? "bg-white/5 text-white/20 border border-white/5 pointer-events-none"
-                            : "bg-[#D4F829] text-[#151515] hover:bg-[#cbf026] shadow-[0_8px_20px_rgba(212,248,41,0.25)]"
+                            : "bg-volt text-[#151515] hover:brightness-95 shadow-[0_8px_20px_color-mix(in_srgb,var(--s-volt)_25%,transparent)]"
                         }`}
                       >
                         Lock Squads
@@ -894,7 +894,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                         className={`flex-[2] h-12 rounded-[1.25rem] font-black tracking-[0.15em] uppercase flex items-center justify-center gap-2 transition duration-200 text-[11px] ${
                           actionLoading
                             ? "bg-white/5 text-white/20 border border-white/5 pointer-events-none"
-                            : "bg-[#D4F829] text-[#151515] hover:bg-[#cbf026] shadow-[0_8px_20px_rgba(212,248,41,0.25)]"
+                            : "bg-volt text-[#151515] hover:brightness-95 shadow-[0_8px_20px_color-mix(in_srgb,var(--s-volt)_25%,transparent)]"
                         }`}
                       >
                         Complete Match
@@ -905,9 +905,9 @@ export default function MatchDetailsPage({ params }: PageProps) {
                       onClick={handleQuickComplete}
                       disabled={actionLoading}
                       title="End Match (No Stats)"
-                      className="w-12 h-12 shrink-0 rounded-[1.25rem] border border-white/10 bg-white/5 text-white hover:bg-[#D4F829]/10 hover:border-[#D4F829]/30 transition flex items-center justify-center cursor-pointer"
+                      className="w-12 h-12 shrink-0 rounded-[1.25rem] border border-white/10 bg-white/5 text-white hover:bg-volt/10 hover:border-volt/30 transition flex items-center justify-center cursor-pointer"
                     >
-                      <CheckCircle2 size={16} className="text-[#D4F829]" />
+                      <CheckCircle2 size={16} className="text-volt" />
                     </button>
 
                     <button 
@@ -959,7 +959,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
             onClick={() => setViewMode("roster")}
             className={`py-2 rounded-full text-[10px] font-black tracking-wider uppercase transition cursor-pointer ${
               viewMode === "roster"
-                ? "bg-[#D4F829] text-[#151515] shadow-[0_0_18px_rgba(212,248,41,0.35)] s-pop"
+                ? "bg-volt text-[#151515] shadow-[0_0_18px_color-mix(in_srgb,var(--s-volt)_35%,transparent)] s-pop"
                 : "text-white/60 hover:text-white"
             }`}
           >
@@ -969,7 +969,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
             onClick={() => setViewMode("tactical")}
             className={`py-2 rounded-full text-[10px] font-black tracking-wider uppercase transition cursor-pointer ${
               viewMode === "tactical"
-                ? "bg-[#D4F829] text-[#151515] shadow-[0_0_18px_rgba(212,248,41,0.35)] s-pop"
+                ? "bg-volt text-[#151515] shadow-[0_0_18px_color-mix(in_srgb,var(--s-volt)_35%,transparent)] s-pop"
                 : "text-white/60 hover:text-white"
             }`}
           >
@@ -1000,7 +1000,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                 {/* Player Slots */}
                 <div className="space-y-2 flex-1">
                   {teamAPlayers.map(p => (
-                    <div key={p.user.id} className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/5 group hover:border-[#D4F829]/20 transition">
+                    <div key={p.user.id} className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/5 group hover:border-volt/20 transition">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="relative size-6 rounded-full overflow-hidden border border-slate-700/50 bg-[#222]">
                           {p.user.avatarUrl ? (
@@ -1039,7 +1039,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                       key={`empty-a-${i}`}
                       onClick={() => handleAssignTeam("Team A")}
                       disabled={actionLoading || !isJoined || match.status === "closed"}
-                      className="w-full py-2 rounded-xl border border-dashed border-white/10 hover:border-[#D4F829]/30 text-white/30 hover:text-[#D4F829] text-[9px] font-black tracking-widest uppercase transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                      className="w-full py-2 rounded-xl border border-dashed border-white/10 hover:border-volt/30 text-white/30 hover:text-volt text-[9px] font-black tracking-widest uppercase transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                     >
                       + JOIN
                     </button>
@@ -1053,7 +1053,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                   <span className="text-[10px] font-black tracking-wider text-white uppercase truncate">
                     {match.teamBName || "TEAM B"}
                   </span>
-                  <span className="text-[10px] font-bold text-[#D4F829]">
+                  <span className="text-[10px] font-bold text-volt">
                     {teamBPlayers.length}
                   </span>
                 </div>
@@ -1061,9 +1061,9 @@ export default function MatchDetailsPage({ params }: PageProps) {
                 {/* Player Slots */}
                 <div className="space-y-2 flex-1">
                   {teamBPlayers.map(p => (
-                    <div key={p.user.id} className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/5 group hover:border-[#D4F829]/20 transition">
+                    <div key={p.user.id} className="flex items-center justify-between p-2 rounded-xl bg-white/[0.02] border border-white/5 group hover:border-volt/20 transition">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="relative size-6 rounded-full overflow-hidden border border-[#D4F829]/20 bg-[#222]">
+                        <div className="relative size-6 rounded-full overflow-hidden border border-volt/20 bg-[#222]">
                           {p.user.avatarUrl ? (
                             <img src={p.user.avatarUrl} alt={p.user.username} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                           ) : (
@@ -1077,7 +1077,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#D4F829]/10 text-[#D4F829]">
+                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-volt/10 text-volt">
                           {p.user.overall || 60}
                         </span>
                         {isHost && p.user.id !== currentUserId && (
@@ -1100,7 +1100,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                       key={`empty-b-${i}`}
                       onClick={() => handleAssignTeam("Team B")}
                       disabled={actionLoading || !isJoined || match.status === "closed"}
-                      className="w-full py-2 rounded-xl border border-dashed border-white/10 hover:border-[#D4F829]/30 text-white/30 hover:text-[#D4F829] text-[9px] font-black tracking-widest uppercase transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                      className="w-full py-2 rounded-xl border border-dashed border-white/10 hover:border-volt/30 text-white/30 hover:text-volt text-[9px] font-black tracking-widest uppercase transition flex items-center justify-center gap-1 cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                     >
                       + JOIN
                     </button>
@@ -1177,7 +1177,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
         {/* Stats & Verifications Section */}
         {match && match.status === "closed" && (
           <div className="mt-8 mb-12">
-            <h2 className="text-[#D4F829] font-black text-[14px] uppercase tracking-[0.15em] mb-4 flex items-center gap-2">
+            <h2 className="text-volt font-black text-[14px] uppercase tracking-[0.15em] mb-4 flex items-center gap-2">
               <Trophy size={16} />
               Match Stats & Verification
             </h2>
@@ -1186,7 +1186,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
             <div className="mb-6 p-5 rounded-[2rem] s-card">
               <h3 className="text-white text-sm font-bold mb-2 tracking-wide">Your Match Performance</h3>
               {hasSubmittedStats ? (
-                <div className="flex items-center gap-3 text-[#D4F829] text-xs font-medium bg-[#D4F829]/10 p-3 rounded-xl border border-[#D4F829]/20">
+                <div className="flex items-center gap-3 text-volt text-xs font-medium bg-volt/10 p-3 rounded-xl border border-volt/20">
                   <CheckCircle2 size={16} />
                   Your stats have been submitted and are undergoing peer review!
                 </div>
@@ -1195,7 +1195,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                   <p className="text-white/50 text-xs">You have not submitted your match stats yet.</p>
                   <button
                     onClick={() => setShowStatSubmission(true)}
-                    className="w-full h-12 rounded-[1rem] bg-[#D4F829] hover:bg-[#c3e626] text-[#151515] text-[11px] font-black tracking-[0.12em] uppercase transition duration-200 cursor-pointer flex items-center justify-center shadow-lg"
+                    className="w-full h-12 rounded-[1rem] bg-volt hover:brightness-95 text-[#151515] text-[11px] font-black tracking-[0.12em] uppercase transition duration-200 cursor-pointer flex items-center justify-center shadow-lg"
                   >
                     Submit My Stats
                   </button>
@@ -1208,7 +1208,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
               <div>
                 <h3 className="text-white text-xs font-bold mb-3 uppercase tracking-widest text-white/50 flex items-center justify-between">
                   Pending Peer Reviews
-                  <span className="bg-[#D4F829] text-[#151515] px-2 py-0.5 rounded-full text-[9px] font-black">
+                  <span className="bg-volt text-[#151515] px-2 py-0.5 rounded-full text-[9px] font-black">
                     {pendingVerifications.length}
                   </span>
                 </h3>
@@ -1234,19 +1234,19 @@ export default function MatchDetailsPage({ params }: PageProps) {
 
                       <div className="grid grid-cols-4 gap-2 bg-white/[0.02] p-3 rounded-2xl border border-white/[0.03]">
                         <div className="text-center">
-                          <div className="text-[#D4F829] font-black text-lg">{v.goals}</div>
+                          <div className="text-volt font-black text-lg">{v.goals}</div>
                           <div className="text-white/40 text-[9px] uppercase tracking-widest">GLS</div>
                         </div>
                         <div className="text-center">
-                          <div className="text-[#D4F829] font-black text-lg">{v.assists}</div>
+                          <div className="text-volt font-black text-lg">{v.assists}</div>
                           <div className="text-white/40 text-[9px] uppercase tracking-widest">AST</div>
                         </div>
                         <div className="text-center">
-                          <div className="text-[#D4F829] font-black text-lg">{v.tackles}</div>
+                          <div className="text-volt font-black text-lg">{v.tackles}</div>
                           <div className="text-white/40 text-[9px] uppercase tracking-widest">TCK</div>
                         </div>
                         <div className="text-center">
-                          <div className="text-[#D4F829] font-black text-lg">{v.saves}</div>
+                          <div className="text-volt font-black text-lg">{v.saves}</div>
                           <div className="text-white/40 text-[9px] uppercase tracking-widest">SAV</div>
                         </div>
                       </div>
@@ -1254,7 +1254,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                       <div className="grid grid-cols-2 gap-2 mt-1">
                         <button
                           onClick={() => handleVerifyStats(v.userId, true)}
-                          className="h-10 rounded-xl glass-panel0 hover:bg-[#D4F829] hover:text-[#151515] text-white text-[10px] font-bold tracking-[0.1em] uppercase transition duration-200 flex items-center justify-center"
+                          className="h-10 rounded-xl glass-panel0 hover:bg-volt hover:text-[#151515] text-white text-[10px] font-bold tracking-[0.1em] uppercase transition duration-200 flex items-center justify-center"
                         >
                           Verify
                         </button>
@@ -1275,8 +1275,8 @@ export default function MatchDetailsPage({ params }: PageProps) {
         <div className="shrink-0 mt-4 w-full mb-4">
           {isJoined ? (
             <div className="relative flex flex-col gap-0 p-5 rounded-[2rem] s-card-raised overflow-hidden">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#D4F829]/40 to-transparent" />
-              <div className="pointer-events-none absolute left-1/2 -top-10 -translate-x-1/2 size-24 rounded-full bg-[#D4F829]/10 blur-2xl" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-volt/40 to-transparent" />
+              <div className="pointer-events-none absolute left-1/2 -top-10 -translate-x-1/2 size-24 rounded-full bg-volt/10 blur-2xl" />
               
               <div className="flex items-start justify-between gap-4 relative z-10 mb-4">
                 <div>
@@ -1285,13 +1285,13 @@ export default function MatchDetailsPage({ params }: PageProps) {
                   </h3>
                   <p className="mt-1.5 text-[12px] font-medium text-white/90">
                     {currentTeam ? (
-                      <>Drafted to <span className="font-black text-[#D4F829] uppercase">{currentTeam}</span></>
+                      <>Drafted to <span className="font-black text-volt uppercase">{currentTeam}</span></>
                     ) : (
                       "Awaiting your check-in"
                     )}
                   </p>
                 </div>
-                <div className={`rounded-full border px-3 py-1.5 text-[9px] font-black uppercase tracking-widest ${isCheckedIn ? "bg-[#D4F829]/10 border-[#D4F829]/30 text-[#D4F829]" : "glass-panel border-white/10 text-white/40"}`}>
+                <div className={`rounded-full border px-3 py-1.5 text-[9px] font-black uppercase tracking-widest ${isCheckedIn ? "bg-volt/10 border-volt/30 text-volt" : "glass-panel border-white/10 text-white/40"}`}>
                   {isCheckedIn ? "Ready" : "Pending"}
                 </div>
               </div>
@@ -1304,7 +1304,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                     className={`w-full h-12 rounded-[1.25rem] text-[11px] font-black tracking-[0.15em] uppercase transition duration-200 cursor-pointer flex items-center justify-center gap-2 ${
                       actionLoading
                         ? "bg-white/5 text-white/20 border border-white/5 pointer-events-none"
-                        : "bg-[#D4F829] text-[#151515] hover:bg-[#c3e626] shadow-[0_8px_20px_rgba(212,248,41,0.2),inset_0_1px_0_rgba(255,255,255,0.6)]"
+                        : "bg-volt text-[#151515] hover:brightness-95 shadow-[0_8px_20px_color-mix(in_srgb,var(--s-volt)_20%,transparent),inset_0_1px_0_rgba(255,255,255,0.6)]"
                     }`}
                   >
                     {actionLoading ? (
@@ -1344,14 +1344,14 @@ export default function MatchDetailsPage({ params }: PageProps) {
             </div>
           ) : (
             <div className="relative p-5 rounded-[2rem] s-card-raised overflow-hidden">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#D4F829]/40 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-volt/40 to-transparent" />
               <button
                 onClick={handleJoinMatch}
                 disabled={actionLoading || participants.length >= match.maxPlayers}
                 className={`w-full h-12 rounded-[1.25rem] text-[12px] font-black tracking-[0.15em] uppercase transition duration-200 cursor-pointer flex items-center justify-center gap-2 ${
                   actionLoading || participants.length >= match.maxPlayers
                     ? "bg-white/5 text-white/20 border border-white/5 pointer-events-none"
-                    : "bg-[#D4F829] text-[#151515] hover:bg-[#c3e626] shadow-[0_12px_32px_rgba(212,248,41,0.28),inset_0_1px_0_rgba(255,255,255,0.6)]"
+                    : "bg-volt text-[#151515] hover:brightness-95 shadow-[0_12px_32px_color-mix(in_srgb,var(--s-volt)_28%,transparent),inset_0_1px_0_rgba(255,255,255,0.6)]"
                 }`}
               >
                 {actionLoading ? (
@@ -1409,7 +1409,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                       <button
                         onClick={() => handleInviteFriend(friend.id)}
                         disabled={invitingFriendId === friend.id}
-                        className="px-4 py-2 rounded-xl bg-[#D4F829] text-[#151515] hover:bg-[#c3e626] text-[10px] font-bold uppercase tracking-widest transition disabled:opacity-50 flex items-center gap-2 shadow-sm"
+                        className="px-4 py-2 rounded-xl bg-volt text-[#151515] hover:brightness-95 text-[10px] font-bold uppercase tracking-widest transition disabled:opacity-50 flex items-center gap-2 shadow-sm"
                       >
                         {invitingFriendId === friend.id ? <Loader2 size={12} className="animate-spin" /> : <Mail size={12} />}
                         {invitingFriendId === friend.id ? "SENDING" : "INVITE"}
@@ -1487,7 +1487,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                     placeholder="Enter match password"
                     value={privateJoinPassword}
                     onChange={(e) => setPrivateJoinPassword(e.target.value)}
-                    className="w-full h-12 px-4 rounded-[1.25rem] border border-gold/10 glass-panel text-[15px] text-[#EFE8D6] placeholder-white/20 outline-none focus:border-[#D4F829]/50 focus:ring-1 focus:ring-[#D4F829]/50 transition duration-300 font-medium"
+                    className="w-full h-12 px-4 rounded-[1.25rem] border border-gold/10 glass-panel text-[15px] text-[#EFE8D6] placeholder-white/20 outline-none focus:border-volt/50 focus:ring-1 focus:ring-volt/50 transition duration-300 font-medium"
                   />
                 </div>
 
@@ -1497,7 +1497,7 @@ export default function MatchDetailsPage({ params }: PageProps) {
                   className={`w-full h-12 rounded-[1.25rem] font-black tracking-[0.15em] flex items-center justify-center gap-2 cursor-pointer transition duration-300 text-[13px] mt-6 uppercase ${
                     actionLoading || !privateJoinPassword.trim()
                       ? "bg-white/5 text-white/20 border border-white/5 pointer-events-none"
-                      : "bg-[#D4F829] text-[#151515] hover:bg-[#cbf026] shadow-[0_8px_20px_rgba(212,248,41,0.25)]"
+                      : "bg-volt text-[#151515] hover:brightness-95 shadow-[0_8px_20px_color-mix(in_srgb,var(--s-volt)_25%,transparent)]"
                   }`}
                 >
                   {actionLoading ? (
@@ -1526,8 +1526,8 @@ function MatchLobbyLoading({ title, subtitle }: { title: string; subtitle: strin
       />
 
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center">
-        <div className="mb-5 grid size-16 place-items-center rounded-full border border-[#D4F829]/20 bg-[#D4F829]/8 shadow-[0_0_40px_rgba(212,248,41,0.10)]">
-          <Loader2 className="size-7 animate-spin text-[#D4F829]" />
+        <div className="mb-5 grid size-16 place-items-center rounded-full border border-volt/20 bg-volt/8 shadow-[0_0_40px_color-mix(in_srgb,var(--s-volt)_10%,transparent)]">
+          <Loader2 className="size-7 animate-spin text-volt" />
         </div>
         <h2 className="font-display text-2xl font-black italic uppercase tracking-widest text-white">
           {title}
@@ -1536,7 +1536,7 @@ function MatchLobbyLoading({ title, subtitle }: { title: string; subtitle: strin
           {subtitle}
         </p>
         <div className="mt-8 h-1 w-44 overflow-hidden rounded-full bg-white/8">
-          <div className="h-full w-1/2 animate-[loading-slide_1.1s_ease-in-out_infinite] rounded-full bg-[#D4F829]" />
+          <div className="h-full w-1/2 animate-[loading-slide_1.1s_ease-in-out_infinite] rounded-full bg-volt" />
         </div>
       </div>
     </main>
@@ -1547,7 +1547,7 @@ function MatchViewPreparing({ label }: { label: string }) {
   return (
     <div className="mb-4 grid min-h-[260px] w-full place-items-center rounded-[2rem] border border-white/5 s-card px-6 text-center">
       <div>
-        <Loader2 className="mx-auto mb-3 size-6 animate-spin text-[#D4F829]" />
+        <Loader2 className="mx-auto mb-3 size-6 animate-spin text-volt" />
         <div className="text-[10px] font-black uppercase tracking-[0.22em] text-white/45">
           {label}
         </div>
@@ -1574,12 +1574,12 @@ export function TeamChip({ label, value, tone }: { label: string; value: number;
   const active = tone === "lime";
   return (
     <div className="rounded-[1rem] border border-[#151515]/10 glass-panel px-3 py-2 shadow-[0_12px_28px_rgba(0,0,0,0.22)]">
-      <div className={`text-[8px] font-black uppercase tracking-[0.2em] ${active ? "text-[#D4F829]" : "text-gold"}`}>
+      <div className={`text-[8px] font-black uppercase tracking-[0.2em] ${active ? "text-volt" : "text-gold"}`}>
         {label}
       </div>
       <div className="mt-1 flex items-center justify-between">
         <span className="font-display text-[22px] font-black italic leading-none text-white">{value}</span>
-        <span className={`size-2 rounded-full ${active ? "bg-[#D4F829] shadow-[0_0_10px_rgba(212,248,41,0.8)]" : "bg-gold"}`} />
+        <span className={`size-2 rounded-full ${active ? "bg-volt shadow-[0_0_10px_color-mix(in_srgb,var(--s-volt)_80%,transparent)]" : "bg-gold"}`} />
       </div>
     </div>
   );

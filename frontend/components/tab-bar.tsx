@@ -20,7 +20,7 @@ const isPlay = (p: string) => p.startsWith("/matches") || p.startsWith("/lobbies
 
 /**
  * The one bottom navigation for STRYK: a floating dock with the Play ball
- * raised in the thumb's centre. No backdrop blur (cheap on mid-range phones).
+ * raised in the thumb's centre. Frosted glass: the one live blur in the app.
  */
 export function TabBar({ onSquad, badges }: { onSquad?: () => void; badges?: Partial<Record<string, boolean>> }) {
   const pathname = usePathname() ?? "/";
@@ -31,14 +31,14 @@ export function TabBar({ onSquad, badges }: { onSquad?: () => void; badges?: Par
     const content = (
       <>
         <span className="relative grid h-8 w-12 place-items-center">
-          {active && <span aria-hidden="true" className="s-pop absolute inset-0 rounded-full bg-volt/[0.14]" />}
+          {active && <span aria-hidden="true" className="s-pop s-dock-active absolute inset-0 rounded-full" />}
           <Icon size={21} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" className="relative" />
-          {badges?.[key] && <span className="absolute right-2 top-0.5 size-2 rounded-full bg-volt ring-2 ring-[#0d140f]" />}
+          {badges?.[key] && <span className="absolute right-2 top-0.5 size-2 rounded-full bg-volt ring-2 ring-[#1c1c20]" />}
         </span>
         <span className={cn("text-[10px] tracking-wide", active ? "font-bold" : "font-semibold")}>{label}</span>
       </>
     );
-    const cls = cn("s-press flex h-full w-full flex-col items-center justify-center gap-0.5", active ? "text-volt" : "text-ink-3 hover:text-ink-2");
+    const cls = cn("s-press flex h-full w-full flex-col items-center justify-center gap-0.5", active ? "text-ink" : "text-ink-3 hover:text-ink-2");
     return (
       <li key={key}>
         {key === "squad" && onSquad ? (
@@ -60,21 +60,21 @@ export function TabBar({ onSquad, badges }: { onSquad?: () => void; badges?: Par
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3"
       style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}
     >
-      <ul className="s-dock pointer-events-auto grid h-16 grid-cols-5 rounded-[26px]">
+      <ul className="s-glass s-dock pointer-events-auto grid h-[66px] grid-cols-5">
         {LEFT.map(item)}
         <li className="relative">
           <Link
             href="/matches"
             aria-label="Play"
             aria-current={playActive ? "page" : undefined}
-            className="s-press absolute left-1/2 top-0 flex -translate-x-1/2 -translate-y-[38%] flex-col items-center gap-1"
+            className="s-press absolute left-1/2 top-0 flex -translate-x-1/2 -translate-y-[30%] flex-col items-center gap-1"
           >
             <span className={cn("s-dock-ball relative grid size-[58px] place-items-center rounded-full text-volt-ink", !playActive && "s-dock-ring")}>
               <span key={playActive ? "on" : "off"} className={playActive ? "s-spin-once" : undefined}>
                 <BallIcon size={30} strokeWidth={1.7} />
               </span>
             </span>
-            <span className={cn("text-[10px] tracking-wide", playActive ? "font-bold text-volt" : "font-semibold text-ink-2")}>Play</span>
+            <span className={cn("text-[10px] tracking-wide", playActive ? "font-bold text-ink" : "font-semibold text-ink-3")}>Play</span>
           </Link>
         </li>
         {RIGHT.map(item)}
