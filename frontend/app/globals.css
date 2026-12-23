@@ -423,12 +423,64 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
   top: 50%;
   border-top: 1px solid rgba(255, 255, 255, 0.035);
 }
+/* Section photos: each fades in once downloaded, drifts very slowly and
+   sits under a dark scrim so text and glass stay readable. */
+.s-backdrop__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms var(--s-ease-out);
+}
+.s-backdrop__scene[data-on] { opacity: 1; }
+.s-backdrop__photo,
+.s-backdrop__loop {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  background-size: cover;
+  background-position: center;
+  object-fit: cover;
+  will-change: transform;
+  animation: s-drift 32s ease-in-out infinite alternate;
+}
+.s-backdrop__loop { opacity: 0; transition: opacity 1200ms var(--s-ease-out); }
+.s-backdrop__loop[data-on] { opacity: 1; }
+@keyframes s-drift {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.06) translate3d(-1.2%, -1.6%, 0); }
+}
+.s-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 6, 5, 0.4) 0%, rgba(8, 6, 5, 0.1) 30%, rgba(8, 6, 5, 0.2) 62%, rgba(8, 6, 5, 0.72) 100%);
+}
+/* A floodlight beam that crosses the screen every so often. */
+.s-backdrop__sweep {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 55%;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 246, 225, 0.07) 45%, rgba(255, 255, 255, 0.11) 50%, rgba(255, 246, 225, 0.07) 55%, transparent 100%);
+  transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  animation: s-sweep 12s ease-in-out 3s infinite;
+}
+@keyframes s-sweep {
+  0% { transform: translate3d(-120%, 0, 0) skewX(-12deg); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translate3d(220%, 0, 0) skewX(-12deg); opacity: 0; }
+  100% { transform: translate3d(220%, 0, 0) skewX(-12deg); opacity: 0; }
+}
 /* Sections differ by light, not by colour: one calm neutral glow that
    shifts strength per tab, so the app never turns into a colour wheel. */
-.s-backdrop[data-scene="home"] { --amb-a: rgba(255, 255, 255, 0.09); --amb-b: rgba(255, 255, 255, 0.035); }
-.s-backdrop[data-scene="play"] { --amb-a: rgba(230, 240, 255, 0.08); --amb-b: rgba(255, 255, 255, 0.03); }
-.s-backdrop[data-scene="ranks"] { --amb-a: rgba(255, 244, 220, 0.08); --amb-b: rgba(255, 255, 255, 0.03); }
-.s-backdrop[data-scene="profile"] { --amb-a: rgba(255, 255, 255, 0.07); --amb-b: rgba(255, 255, 255, 0.035); }
+.s-backdrop[data-scene="home"] { --amb-a: rgba(226, 184, 112, 0.1); --amb-b: rgba(255, 240, 220, 0.035); }
+.s-backdrop[data-scene="play"] { --amb-a: rgba(192, 160, 90, 0.08); --amb-b: rgba(255, 240, 220, 0.03); }
+.s-backdrop[data-scene="ranks"] { --amb-a: rgba(240, 196, 110, 0.12); --amb-b: rgba(255, 236, 200, 0.04); }
+.s-backdrop[data-scene="profile"] { --amb-a: rgba(214, 150, 120, 0.1); --amb-b: rgba(255, 236, 226, 0.035); }
+.s-backdrop[data-scene="landing"] { --amb-a: rgba(234, 222, 200, 0.08); --amb-b: rgba(255, 240, 220, 0.03); }
 
 /* --- Surfaces --- */
 .s-card {
@@ -628,6 +680,8 @@ html[data-stryk-desktop] .stryk-desktop-gate * {
 
 @media (prefers-reduced-motion: reduce) {
   .s-backdrop { transition: none; }
+  .s-backdrop__photo, .s-backdrop__sweep { animation: none !important; }
+  .s-backdrop__sweep { opacity: 0; }
   .s-shine::after, .s-live-dot::after, .s-float, .s-foil-loop,
   .s-bar-fill::after, .s-grow-x, .s-grow-y, .s-pop, .s-bob, .s-spin-once, .s-ball-bounce, .s-ball-shadow,
   .s-marquee, .s-skel::after, .s-dock-ring::before {
