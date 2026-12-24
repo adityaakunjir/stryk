@@ -1,3 +1,4 @@
+import asyncio
 import hmac
 import os
 
@@ -35,6 +36,34 @@ def _sync_user_card_aliases(user: User) -> None:
     user.DEF = user.defending
     user.PHY = user.physical
     user.cardFrame = _card_frame_for_level(user.level or 1)
+
+
+def _upload_avatar(data_url: str, clerk_id: str) -> str:
+    """Resize a base64 avatar to WebP and upload it to Cloudinary. Blocking."""
+    import base64
+    from io import BytesIO
+    from PIL import Image
+    import cloudinary.uploader
+
+    header, encoded = data_url.split(",", 1)
+    image_data = base64.b64decode(encoded)
+
+    img = Image.open(BytesIO(image_data))
+    img.thumbnail((500, 500))  # Resize for profile
+
+    webp_buffer = BytesIO()
+    img.save(webp_buffer, format="WebP", quality=85)
+    webp_buffer.seek(0)
+
+    upload_result = cloudinary.uploader.upload(
+        webp_buffer,
+        folder="stryk/avatars",
+        public_id=clerk_id,
+        overwrite=True,
+        resource_type="image",
+        format="webp"
+    )
+    return upload_result.get("secure_url")
 
 @router.get("/check-username")
 async def check_username(
@@ -78,38 +107,13 @@ async def create_profile(
         if existing_user and existing_user.clerkId != clerkId:
             return {"success": False, "message": "Username already taken."}
             
-        # Process Base64 avatar if provided
+        # Process Base64 avatar if provided. Decoding and uploading block, so
+        # they run in a worker thread instead of stalling every other request.
         if profile_data.avatarUrl and profile_data.avatarUrl.startswith("data:image/"):
             try:
-                import base64
-                from io import BytesIO
-                from PIL import Image
-                import cloudinary.uploader
-                
-                # Extract base64
-                header, encoded = profile_data.avatarUrl.split(",", 1)
-                image_data = base64.b64decode(encoded)
-                
-                # Open with Pillow
-                img = Image.open(BytesIO(image_data))
-                img.thumbnail((500, 500)) # Resize for profile
-                
-                # Save as WebP to buffer
-                webp_buffer = BytesIO()
-                img.save(webp_buffer, format="WebP", quality=85)
-                webp_buffer.seek(0)
-                
-                # Upload to Cloudinary
-                upload_result = cloudinary.uploader.upload(
-                    webp_buffer,
-                    folder="stryk/avatars",
-                    public_id=clerkId,
-                    overwrite=True,
-                    resource_type="image",
-                    format="webp"
+                profile_data.avatarUrl = await asyncio.to_thread(
+                    _upload_avatar, profile_data.avatarUrl, clerkId
                 )
-                
-                profile_data.avatarUrl = upload_result.get("secure_url")
             except Exception as e:
                 print(f"Cloudinary upload failed: {e}")
                 try:
@@ -199,9 +203,11 @@ async def get_my_profile(
             await session.refresh(db_user)
 
     _sync_user_card_aliases(db_user)
-    session.add(db_user)
-    await session.commit()
-    await session.refresh(db_user)
+    # Most loads change nothing, so skip the write and the extra re-read.
+    if session.is_modified(db_user):
+        session.add(db_user)
+        await session.commit()
+        await session.refresh(db_user)
     return db_user
 
 class ProfileUpdate(BaseModel):

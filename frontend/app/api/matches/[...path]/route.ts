@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import * as Sentry from "@sentry/nextjs";
 import { triggerPusherEvent } from "@/lib/pusher";
@@ -41,7 +41,8 @@ async function proxyRequest(req: NextRequest, path: string[]) {
     const data = await response.text();
 
     // --- PUSHER INTERCEPTION LOGIC ---
-    if (response.ok && req.method === "POST") {
+    // Runs after the response is sent, so the player isn't kept waiting on Pusher.
+    if (response.ok && req.method === "POST") after(async () => {
       try {
         const jsonData = JSON.parse(data);
         if (jsonData.success) {
@@ -117,7 +118,7 @@ async function proxyRequest(req: NextRequest, path: string[]) {
       } catch (e) {
         console.error("[PROXY] Failed to parse response or trigger pusher:", e);
       }
-    }
+    });
     // --- END PUSHER INTERCEPTION ---
 
     return new NextResponse(data, {

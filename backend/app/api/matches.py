@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from sqlalchemy.orm.attributes import set_committed_value
 from sqlalchemy import func
 from sqlmodel import select
 
@@ -208,6 +209,25 @@ def _serialize_match(match: Match) -> dict:
         "playersArray": players,
         "players": len(players),
     }
+
+
+async def _add_player_locked(session: AsyncSession, match: Match, db_user: User) -> MatchPlayer:
+    """Add db_user to a match whose row is locked FOR UPDATE and whose roster
+    (with users) is already loaded.
+
+    The lock means the loaded roster is the real one, so the new count is known
+    without another query, and the response can be built without reloading the
+    match and every player's profile after the commit.
+    """
+    player = MatchPlayer(matchId=match.id, userId=db_user.id)
+    session.add(player)
+    if len(match.players) + 1 >= match.maxPlayers:
+        match.status = "full"
+        session.add(match)
+    await session.commit()
+    set_committed_value(player, "user", db_user)
+    set_committed_value(match, "players", list(match.players) + [player])
+    return player
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
@@ -441,37 +461,12 @@ async def join_match(
     if match.password and match.password != payload.password:
         raise HTTPException(status_code=401, detail="Incorrect password")
 
-    # Check if already joined
-    stmt = select(MatchPlayer).where(
-        MatchPlayer.matchId == match.id,
-        MatchPlayer.userId == db_user.id
-    )
-    existing = await session.execute(stmt)
-    if existing.scalars().first():
+    # Check if already joined (the roster was loaded under the row lock above)
+    if any(p.userId == db_user.id for p in match.players):
         raise HTTPException(status_code=400, detail="Already joined this match")
-        
-    player = MatchPlayer(matchId=match.id, userId=db_user.id)
-    session.add(player)
-    await session.flush()
-    await session.refresh(player)
-    player_count = (await session.execute(select(func.count()).select_from(MatchPlayer).where(MatchPlayer.matchId == match.id))).scalar_one()
-    if player_count >= match.maxPlayers:
-        match.status = "full"
-        session.add(match)
-    await session.commit()
-    stmt = (
-        select(Match)
-        .where(Match.id == match.id)
-        .options(selectinload(Match.players).selectinload(MatchPlayer.user))
-        .execution_options(populate_existing=True)
-    )
-    fresh = (await session.execute(stmt)).scalars().first()
-    if fresh and player_count >= fresh.maxPlayers:
-        fresh.status = "full"
-        session.add(fresh)
-        await session.commit()
-        await session.refresh(fresh)
-    return {"success": True, "data": _serialize_match(fresh or match)}
+
+    await _add_player_locked(session, match, db_user)
+    return {"success": True, "data": _serialize_match(match)}
 
 
 class MatchJoinCode(BaseModel):
@@ -512,36 +507,12 @@ async def join_match_by_code(
             await session.commit()
         raise HTTPException(status_code=400, detail="Match is already full")
 
-    # Check if already joined
-    stmt = select(MatchPlayer).where(
-        MatchPlayer.matchId == match.id,
-        MatchPlayer.userId == db_user.id
-    )
-    existing = await session.execute(stmt)
-    if existing.scalars().first():
+    # Check if already joined (the roster was loaded under the row lock above)
+    if any(p.userId == db_user.id for p in match.players):
         return {"success": True, "matchId": match.id, "message": "Already joined"}
 
-    player = MatchPlayer(matchId=match.id, userId=db_user.id)
-    session.add(player)
-    await session.flush()
-    player_count = (await session.execute(select(func.count()).select_from(MatchPlayer).where(MatchPlayer.matchId == match.id))).scalar_one()
-    if player_count >= match.maxPlayers:
-        match.status = "full"
-        session.add(match)
-    await session.commit()
-    stmt = (
-        select(Match)
-        .where(Match.id == match.id)
-        .options(selectinload(Match.players).selectinload(MatchPlayer.user))
-        .execution_options(populate_existing=True)
-    )
-    fresh = (await session.execute(stmt)).scalars().first()
-    if fresh and player_count >= fresh.maxPlayers:
-        fresh.status = "full"
-        session.add(fresh)
-        await session.commit()
-        await session.refresh(fresh)
-    return {"success": True, "matchId": match.id, "data": _serialize_match(fresh or match)}
+    await _add_player_locked(session, match, db_user)
+    return {"success": True, "matchId": match.id, "data": _serialize_match(match)}
 
 
 class InviteCreate(BaseModel):
